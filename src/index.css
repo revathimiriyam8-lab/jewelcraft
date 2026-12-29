@@ -79,3 +79,84 @@
   --core-gray-600: #4c453f;
   --core-gray-700: #38332f;
   --core-gray-750: #313131;
+  --core-gray-800: #272727;
+  --core-gray-850: #1f1f1f;
+  --core-gray-870: #181818;
+  --core-gray-900: #131209;
+  --core-gray-1000: #000000;
+
+  /* Core / Semantic Red */
+  --core-red-50: #fdf3f2;
+  --core-red-100: #f9dfdc;
+  --core-red-200: #f0bab4;
+  --core-red-400: #c9584d;
+  --core-red-500: #a83c32;
+  --core-red-600: #8c2f27;
+  --core-red-700: #6e231c;
+
+  /* Core / Semantic Green */
+  --core-green-50: #f2f7f3;
+  --core-green-100: #ddece0;
+  --core-green-200: #b8d7bf;
+  --core-green-400: #4d855c;
+  --core-green-500: #346943;
+  --core-green-600: #295435;
+  --core-green-700: #1e3f27;
+
+  /* Core / Semantic Yellow */
+  --core-yellow-50: #fcf8ee;
+  --core-yellow-100: #f5e9c9;
+  --core-yellow-200: #e9d193;
+  --core-yellow-400: #b38326;
+  --core-yellow-500: #8c6518;
+  --core-yellow-600: #705012;
+  --core-yellow-700: #553c0d;
+
+  /* Layer 2: Color System (Light Atelier Mode) */
+  --surface-canvas: var(--core-secondary-100);
+  --surface-primary: var(--core-secondary-50);
+  --surface-primary-hover: var(--core-secondary-150);
+  --surface-primary-selected: var(--core-secondary-200);
+  --surface-secondary: var(--core-secondary-150);
+  --surface-secondary-hover: var(--core-secondary-200);
+  --surface-inverted: var(--core-primary-500);
+  --surface-inverted-hover: var(--core-primary-600);
+  --surface-accent: var(--core-accent-500);
+  --surface-accent-subtle: var(--core-accent-50);
+  --surface-rose-subtle: var(--core-rose-50);
+  --surface-error-subtle: var(--core-red-50);
+  --surface-success-subtle: var(--core-green-50);
+  --surface-warning-subtle: var(--core-yellow-50);
+
+  --border-primary: var(--core-secondary-300);
+  --border-subtle: var(--core-secondary-200);
+  --border-strong: var(--core-secondary-400);
+  --border-accent: var(--core-accent-600);
+  --border-error: var(--core-red-400);
+  --border-success: var(--core-green-400);
+  --border-warning: var(--core-yellow-400);
+
+  --text-primary: var(--core-primary-500);
+  --text-secondary: #5c4f48;
+  --text-tertiary: #73655d;
+  --text-inverted: var(--core-secondary-50);
+  --text-accent: var(--core-accent-700);
+  --text-rose: var(--core-rose-700);
+  --text-error: var(--core-red-600);
+  --text-success: var(--core-green-600);
+  --text-warning: var(--core-yellow-600);
+
+  --action-primary: var(--core-primary-500);
+  --action-primary-hover: var(--core-primary-600);
+  --action-primary-click: var(--core-primary-700);
+  --action-primary-disabled: #9b908a;
+
+  --action-secondary: var(--core-secondary-50);
+  --action-secondary-hover: var(--core-secondary-150);
+  --action-secondary-click: var(--core-secondary-200);
+
+  --focus-ring: var(--core-accent-700);
+  --hero-gradient-start: #181311;
+  --hero-gradient-end: #665850;
+  --nav-backdrop: rgba(244, 239, 229, 0.88);
+  --overlay-scrim: rgba(48, 39, 35, 0.42);
