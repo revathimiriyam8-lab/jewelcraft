@@ -279,3 +279,97 @@ function seedStarterWorkspaceForUser(userId: string): void {
   const settings = readJsonFile<StudioSettings[]>('settings.json', []);
   const now = new Date().toISOString();
 
+  const starterProjectId = `proj-${crypto.randomUUID().slice(0, 8)}`;
+  projects.unshift({
+    id: starterProjectId,
+    userId,
+    name: 'Autumn Heirloom Study',
+    description: 'Initial ring and pendant concepts created for your personal atelier.',
+    category: 'ring',
+    status: 'Active',
+    createdAt: now,
+    updatedAt: now,
+  });
+  writeJsonAtomic('projects.json', projects);
+
+  // Clone two templates into user's starter project so Dashboard & Workspace are immediately alive
+  const templates = designs.filter((d) => d.isTemplate).slice(0, 2);
+  const cloned: DesignRecord[] = templates.map((tpl, idx) => ({
+    ...JSON.parse(JSON.stringify(tpl)),
+    id: `des-${crypto.randomUUID().slice(0, 8)}`,
+    projectId: starterProjectId,
+    userId,
+    isTemplate: false,
+    name: idx === 0 ? 'Sorelle Halo Study' : 'Verona Bezel Concept',
+    createdAt: now,
+    updatedAt: now,
+  }));
+  writeJsonAtomic('designs.json', [...cloned, ...designs]);
+
+  settings.push({
+    userId,
+    preferredUnit: 'mm',
+    gridSnap: true,
+    gridSizeMm: 2,
+    showDimensionsOverlay: true,
+    autosaveSeconds: 4,
+    defaultBackdrop: 'ivory',
+    updatedAt: now,
+  });
+  writeJsonAtomic('settings.json', settings);
+}
+
+async function startServer(): Promise<void> {
+  initStorage();
+
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '2mb' }));
+
+  // Basic security headers (compatible with AI Studio iframe embedding)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  // --- Public Catalog Endpoints ---
+  app.get('/api/catalog', (_req, res) => {
+    const materialBundle = readJsonFile('materials.json', { materials: SEED_MATERIALS, finishes: SEED_FINISHES });
+    const gemstones = readJsonFile('gemstones.json', SEED_GEMSTONES);
+    const components = readJsonFile('components.json', SEED_COMPONENTS);
+    const presets = readJsonFile('presets.json', SEED_PRESETS);
+    res.json({
+      materials: materialBundle.materials,
+      finishes: materialBundle.finishes,
+      gemstones,
+      components,
+      presets,
+    });
+  });
+
+  app.get('/api/templates', (_req, res) => {
+    const designs = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    res.json({ templates: designs.filter((d) => d.isTemplate) });
+  });
+
+  // --- Authentication Routes ---
+  app.get('/api/auth/me', (req, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      res.status(401).json({ error: 'Not signed in' });
+      return;
+    }
+    const settingsList = readJsonFile<StudioSettings[]>('settings.json', []);
+    const userSettings = settingsList.find((s) => s.userId === user.id) || {
+      userId: user.id,
+      preferredUnit: user.preferredUnit,
+      gridSnap: true,
+      gridSizeMm: 2,
+      showDimensionsOverlay: true,
+      autosaveSeconds: 4,
+      defaultBackdrop: 'ivory' as const,
+      updatedAt: new Date().toISOString(),
+    };
+    res.json({ user: toPublicUser(user), settings: userSettings });
+  });
