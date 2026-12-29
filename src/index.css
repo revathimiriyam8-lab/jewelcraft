@@ -160,3 +160,84 @@
   --hero-gradient-end: #665850;
   --nav-backdrop: rgba(244, 239, 229, 0.88);
   --overlay-scrim: rgba(48, 39, 35, 0.42);
+  --canvas-board: #efe9dc;
+  --canvas-grid: rgba(48, 39, 35, 0.08);
+  --canvas-grid-major: rgba(48, 39, 35, 0.16);
+}
+
+.dark {
+  /* Layer 2: Color System (Dark Studio Mode — exact approved surfaces) */
+  --surface-canvas: #181818;
+  --surface-primary: #1f1f1f;
+  --surface-primary-hover: #272727;
+  --surface-primary-selected: #313131;
+  --surface-secondary: #272727;
+  --surface-secondary-hover: #313131;
+  --surface-inverted: #f4efe5;
+  --surface-inverted-hover: #ece5d6;
+  --surface-accent: #b59661;
+  --surface-accent-subtle: #28231a;
+  --surface-rose-subtle: #2a2120;
+  --surface-error-subtle: #2d1b1a;
+  --surface-success-subtle: #18251c;
+  --surface-warning-subtle: #292214;
+
+  --border-primary: #3b3b3b;
+  --border-subtle: #2f2f2f;
+  --border-strong: #54504a;
+  --border-accent: #c0a36e;
+  --border-error: #d87167;
+  --border-success: #63a474;
+  --border-warning: #d3a342;
+
+  --text-primary: #f4efe5;
+  --text-secondary: #c9c1b7;
+  --text-tertiary: #a69e94;
+  --text-inverted: #1f1f1f;
+  --text-accent: #d4b882;
+  --text-rose: #d4b2ad;
+  --text-error: #e88e85;
+  --text-success: #7fc190;
+  --text-warning: #e6bc62;
+
+  --action-primary: #f4efe5;
+  --action-primary-hover: #e3d9c6;
+  --action-primary-click: #d1c3a9;
+  --action-primary-disabled: #55524d;
+
+  --action-secondary: #272727;
+  --action-secondary-hover: #313131;
+  --action-secondary-click: #3b3b3b;
+
+  --focus-ring: #ccb17e;
+  --hero-gradient-start: #ffffff;
+  --hero-gradient-end: #9b9b9b;
+  --nav-backdrop: rgba(24, 24, 24, 0.88);
+  --overlay-scrim: rgba(0, 0, 0, 0.64);
+  --canvas-board: #1f1f1f;
+  --canvas-grid: rgba(244, 239, 229, 0.06);
+  --canvas-grid-major: rgba(244, 239, 229, 0.12);
+}
+
+@layer base {
+  html {
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    margin: 0;
+    font-style: normal;
+  }
+
+  * {
+    font-style: normal;
+    box-sizing: border-box;
+  }
