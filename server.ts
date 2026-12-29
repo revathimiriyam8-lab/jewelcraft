@@ -186,3 +186,96 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
 
 function setSessionCookie(res: Response, req: Request, token: string): void {
   const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  if (isHttps) {
+    res.cookie(SESSION_COOKIE, token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+      partitioned: true,
+      maxAge: SESSION_TTL_MS,
+      path: '/',
+    } as express.CookieOptions);
+  } else {
+    res.cookie(SESSION_COOKIE, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: SESSION_TTL_MS,
+      path: '/',
+    });
+  }
+}
+
+function clearSessionCookie(res: Response, req: Request): void {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.clearCookie(SESSION_COOKIE, {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? 'none' : 'lax',
+    path: '/',
+  });
+}
+
+function extractToken(req: Request): string | null {
+  const auth = req.headers.authorization;
+  if (auth && auth.startsWith('Bearer ')) {
+    const t = auth.slice(7).trim();
+    if (t.length >= 24) return t;
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  const c = cookies[SESSION_COOKIE];
+  if (c && c.length >= 24) return c;
+  return null;
+}
+
+function getAuthenticatedUser(req: Request): StoredUser | null {
+  const token = extractToken(req);
+  if (!token) return null;
+  const entry = sessions.get(token);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    sessions.delete(token);
+    return null;
+  }
+  const users = readJsonFile<StoredUser[]>('users.json', []);
+  return users.find((u) => u.id === entry.userId) || null;
+}
+
+function checkCsrfIfCookieAuth(req: Request): boolean {
+  const hasBearer = Boolean(req.headers.authorization && req.headers.authorization.startsWith('Bearer '));
+  if (hasBearer) return true;
+  if (req.headers['x-requested-with'] === 'JewelCraft') return true;
+  const origin = req.headers.origin;
+  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host;
+  if (!origin || !host) return true;
+  try {
+    const parsedOrigin = new URL(origin);
+    return parsedOrigin.host === host;
+  } catch {
+    return false;
+  }
+}
+
+interface AuthedRequest extends Request {
+  user?: StoredUser;
+}
+
+function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+  const user = getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Please sign in to access your studio workspace.' });
+    return;
+  }
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !checkCsrfIfCookieAuth(req)) {
+    res.status(403).json({ error: 'Request origin could not be verified.' });
+    return;
+  }
+  req.user = user;
+  next();
+}
+
+function seedStarterWorkspaceForUser(userId: string): void {
+  const projects = readJsonFile<ProjectRecord[]>('projects.json', []);
+  const designs = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+  const settings = readJsonFile<StudioSettings[]>('settings.json', []);
+  const now = new Date().toISOString();
+
