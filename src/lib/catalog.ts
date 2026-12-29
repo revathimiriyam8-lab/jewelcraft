@@ -887,3 +887,102 @@ export function createSeedTemplates(): DesignRecord[] {
       activeVariantId: 'v-riviera-1',
       notes: 'Low articulated links concealing a double safety box clasp.',
       createdAt: now,
+      updatedAt: '2026-12-19T13:55:00.000Z',
+    },
+    {
+      id: 'tpl-lune-pearl-cuff',
+      projectId: null,
+      userId: null,
+      name: 'Lune Hammered Pearl Cuff',
+      subtitle: 'Open sculptural wrist cuff',
+      category: 'bracelet',
+      isTemplate: true,
+      metalId: 'metal-14k-yellow',
+      finishId: 'finish-hammered',
+      metalTintShift: 2,
+      glossOverride: 0.65,
+      highlightIntensity: 1.02,
+      params: cuffParams,
+      components: cuffComps,
+      variants: [
+        makeVariant('v-lune-1', 'Hammered Gold Pearl', 'metal-14k-yellow', 'finish-hammered', 'gem-pearl', 'round', cuffParams, cuffComps),
+      ],
+      activeVariantId: 'v-lune-1',
+      notes: 'Hand textured 12 mm cuff tapering smoothly into South Sea pearl terminals.',
+      createdAt: now,
+      updatedAt: '2026-12-21T17:10:00.000Z',
+    },
+  ];
+}
+
+export function ringSizeToDiameterMm(sizeUs: number): number {
+  return Number((11.63 + 0.8128 * sizeUs).toFixed(2));
+}
+
+export function estimateCarats(stone: GemstoneSpec, cut: GemstoneCut, sizeMm: number): number {
+  const cutFactor: Record<GemstoneCut, number> = {
+    round: 0.0061,
+    oval: 0.0066,
+    emerald: 0.0082,
+    pear: 0.0059,
+    princess: 0.0085,
+    cushion: 0.0074,
+    marquise: 0.0054,
+    heart: 0.0062,
+  };
+  const densityRatio = stone.densityGcm3 / 3.52;
+  const raw = Math.pow(Math.max(1, sizeMm), 3) * (cutFactor[cut] || 0.0065) * densityRatio;
+  return Number(Math.max(0.02, raw).toFixed(2));
+}
+
+export function computeSpecification(
+  design: DesignRecord,
+  materials: MetalMaterial[],
+  finishes: SurfaceFinish[],
+  gemstones: GemstoneSpec[],
+  userId = 'local'
+): SpecificationRecord {
+  const metal = materials.find((m) => m.id === design.metalId) || materials[0];
+  const finish = finishes.find((f) => f.id === design.finishId) || finishes[0];
+
+  const getStone = (id?: string) => gemstones.find((g) => g.id === id) || gemstones[0];
+
+  let metalVolumeCm3 = 0.45;
+  let dimensionsSummary = '';
+  const stoneBreakdown: SpecificationRecord['stoneBreakdown'] = [];
+
+  if (design.category === 'ring') {
+    const r = design.params.ring;
+    const innerDiam = ringSizeToDiameterMm(r.ringSizeUs);
+    const circMm = Math.PI * (innerDiam + r.bandThicknessMm);
+    const profileArea = r.bandWidthMm * r.bandThicknessMm * (r.profile === 'flat' ? 0.94 : 0.82);
+    metalVolumeCm3 = (circMm * profileArea + (r.settingType === 'halo' ? 140 : 65)) / 1000;
+    dimensionsSummary = `US ${r.ringSizeUs} (${innerDiam} mm ID) · Band ${r.bandWidthMm.toFixed(1)} × ${r.bandThicknessMm.toFixed(1)} mm · ${r.profile} profile`;
+
+    const primary = getStone(r.stoneId);
+    stoneBreakdown.push({
+      name: primary.name,
+      cut: r.stoneCut,
+      sizeMm: `${r.stoneSizeMm.toFixed(1)} mm`,
+      count: 1,
+      estimatedCarats: estimateCarats(primary, r.stoneCut, r.stoneSizeMm),
+    });
+    if (r.accentStones && r.accentCount > 0) {
+      const melee = getStone('gem-diamond');
+      const eachCt = estimateCarats(melee, 'round', 1.8);
+      stoneBreakdown.push({
+        name: `${melee.name} Accent`,
+        cut: 'round',
+        sizeMm: '1.8 mm',
+        count: r.accentCount,
+        estimatedCarats: Number((eachCt * r.accentCount).toFixed(2)),
+      });
+    }
+  } else if (design.category === 'necklace') {
+    const n = design.params.necklace;
+    const lengthMm = Math.round(n.chainLengthIn * 25.4);
+    metalVolumeCm3 = (lengthMm * Math.pow(n.chainThicknessMm * 0.55, 2) * Math.PI * 0.55 + 120) / 1000;
+    dimensionsSummary = `${n.chainLengthIn} in (${lengthMm} mm) ${n.chainStyle} chain · ${n.chainThicknessMm.toFixed(1)} mm gauge · ${n.claspType} clasp`;
+
+    const pendant = getStone(n.pendantStoneId);
+    stoneBreakdown.push({
