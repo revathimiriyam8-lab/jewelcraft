@@ -466,3 +466,97 @@ async function startServer(): Promise<void> {
     res.json({ ok: true });
   });
 
+  app.put('/api/auth/profile', requireAuth, (req: AuthedRequest, res) => {
+    const users = readJsonFile<StoredUser[]>('users.json', []);
+    const idx = users.findIndex((u) => u.id === req.user!.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Account not found.' });
+      return;
+    }
+
+    const name = sanitizeString(req.body?.name, 80, users[idx].name);
+    const bio = sanitizeString(req.body?.bio, 300, users[idx].bio);
+    const preferredUnit = req.body?.preferredUnit === 'in' ? 'in' : 'mm';
+    const studioTheme = req.body?.studioTheme === 'dark' ? 'dark' : 'light';
+    const defaultMetalId = sanitizeString(req.body?.defaultMetalId, 60, users[idx].defaultMetalId);
+    const defaultFinishId = sanitizeString(req.body?.defaultFinishId, 60, users[idx].defaultFinishId);
+
+    users[idx] = {
+      ...users[idx],
+      name: name || users[idx].name,
+      bio,
+      preferredUnit,
+      studioTheme,
+      defaultMetalId,
+      defaultFinishId,
+    };
+    writeJsonAtomic('users.json', users);
+    res.json({ user: toPublicUser(users[idx]) });
+  });
+
+  app.put('/api/auth/password', requireAuth, (req: AuthedRequest, res) => {
+    const currentPassword = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+      return;
+    }
+
+    const users = readJsonFile<StoredUser[]>('users.json', []);
+    const idx = users.findIndex((u) => u.id === req.user!.id);
+    if (idx === -1 || !verifyPassword(currentPassword, users[idx].passwordHash)) {
+      res.status(401).json({ error: 'Current password is incorrect.' });
+      return;
+    }
+    users[idx].passwordHash = hashPassword(newPassword);
+    writeJsonAtomic('users.json', users);
+    res.json({ ok: true });
+  });
+
+  // --- Settings Routes ---
+  app.put('/api/settings', requireAuth, (req: AuthedRequest, res) => {
+    const list = readJsonFile<StudioSettings[]>('settings.json', []);
+    const idx = list.findIndex((s) => s.userId === req.user!.id);
+    const updated: StudioSettings = {
+      userId: req.user!.id,
+      preferredUnit: req.body?.preferredUnit === 'in' ? 'in' : 'mm',
+      gridSnap: Boolean(req.body?.gridSnap),
+      gridSizeMm: Math.max(1, Math.min(10, Number(req.body?.gridSizeMm || 2))),
+      showDimensionsOverlay: req.body?.showDimensionsOverlay !== false,
+      autosaveSeconds: Math.max(2, Math.min(30, Number(req.body?.autosaveSeconds || 4))),
+      defaultBackdrop:
+        req.body?.defaultBackdrop === 'espresso' || req.body?.defaultBackdrop === 'transparent'
+          ? req.body.defaultBackdrop
+          : 'ivory',
+      updatedAt: new Date().toISOString(),
+    };
+    if (idx === -1) list.push(updated);
+    else list[idx] = updated;
+    writeJsonAtomic('settings.json', list);
+    res.json({ settings: updated });
+  });
+
+  // --- Projects CRUD ---
+  app.get('/api/projects', requireAuth, (req: AuthedRequest, res) => {
+    const projects = readJsonFile<ProjectRecord[]>('projects.json', []).filter((p) => p.userId === req.user!.id);
+    res.json({ projects });
+  });
+
+  app.post('/api/projects', requireAuth, (req: AuthedRequest, res) => {
+    const name = sanitizeString(req.body?.name, 100);
+    if (!name) {
+      res.status(400).json({ error: 'Project name is required.' });
+      return;
+    }
+    const category = isSafeCategory(req.body?.category) ? req.body.category : 'ring';
+    const description = sanitizeString(req.body?.description, 320);
+    const now = new Date().toISOString();
+    const project: ProjectRecord = {
+      id: `proj-${crypto.randomUUID().slice(0, 8)}`,
+      userId: req.user!.id,
+      name,
+      description,
+      category,
+      status: 'Active',
+      createdAt: now,
+      updatedAt: now,
