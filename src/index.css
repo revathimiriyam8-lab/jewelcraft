@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   JewelCraft Two-Layer Design Token System
+   Layer 1: Core Colors (10+ shade ramps derived from atelier brand palette)
+   Primary: Deep Espresso #302723
+   Secondary: Champagne Ivory #F4EFE5
+   Accent: Muted Gold #B59661
+   Supporting: Dusty Rose #AD8984
+   ========================================================================== */
+
+:root {
+  /* Core / Primary (Deep Espresso) */
+  --core-primary-00: #fbf9f8;
+  --core-primary-50: #f5f1ee;
+  --core-primary-100: #ebe4df;
+  --core-primary-150: #dfd5cd;
+  --core-primary-200: #cec0b5;
+  --core-primary-300: #b39f92;
+  --core-primary-400: #8e786a;
+  --core-primary-500: #302723;
+  --core-primary-600: #271f1c;
+  --core-primary-700: #1f1916;
+  --core-primary-800: #181311;
+  --core-primary-900: #110d0b;
+  --core-primary-1000: #090706;
+
+  /* Core / Secondary (Champagne Ivory) */
+  --core-secondary-00: #fffefc;
+  --core-secondary-50: #faf7f1;
+  --core-secondary-100: #f4efe5;
+  --core-secondary-150: #ece5d6;
+  --core-secondary-200: #e3d9c6;
+  --core-secondary-300: #d1c3a9;
+  --core-secondary-400: #b9a686;
+  --core-secondary-500: #9f8a68;
+  --core-secondary-600: #837051;
+  --core-secondary-700: #68583f;
+  --core-secondary-800: #4c402e;
+  --core-secondary-900: #332b1f;
+  --core-secondary-1000: #1c1711;
+
+  /* Core / Accent (Muted Gold, saturation < 80%) */
+  --core-accent-00: #fcfaf5;
+  --core-accent-50: #f6f0e4;
+  --core-accent-100: #ebe0c8;
+  --core-accent-200: #dcc9a2;
+  --core-accent-300: #ccb17e;
+  --core-accent-400: #c0a36e;
+  --core-accent-500: #b59661;
+  --core-accent-600: #987b4b;
+  --core-accent-700: #7a6139;
+  --core-accent-800: #5c492a;
+  --core-accent-900: #3f321d;
+  --core-accent-1000: #241c10;
+
+  /* Core / Supporting (Dusty Rose) */
+  --core-rose-50: #f7f2f1;
+  --core-rose-100: #efe5e3;
+  --core-rose-200: #e0ccca;
+  --core-rose-300: #ccb0ac;
+  --core-rose-400: #bd9c97;
+  --core-rose-500: #ad8984;
+  --core-rose-600: #916e69;
+  --core-rose-700: #745551;
+  --core-rose-800: #553e3b;
+  --core-rose-900: #382826;
+
+  /* Core / Grayscale (allowed dark mode surfaces included) */
+  --core-gray-00: #ffffff;
+  --core-gray-50: #f9f8f6;
+  --core-gray-100: #f1eee9;
+  --core-gray-150: #e6e1d9;
+  --core-gray-200: #d6d0c7;
+  --core-gray-300: #b8b0a5;
+  --core-gray-400: #8f877d;
+  --core-gray-500: #6b635b;
+  --core-gray-600: #4c453f;
+  --core-gray-700: #38332f;
+  --core-gray-750: #313131;
