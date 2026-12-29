@@ -322,3 +322,83 @@
   transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.tagline-word.is-revealed {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+  .tagline-word {
+    opacity: 1;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom hairline divider (never single-side card borders) */
+.atelier-divider {
+  height: 1px;
+  background-color: var(--border-subtle);
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.atelier-divider-v {
+  width: 1px;
+  background-color: var(--border-subtle);
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 9999px;
+}
+
+/* Skeleton loading shimmer using flat opacity pulse */
+@keyframes skeletonFade {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+.skeleton-block {
+  background-color: var(--surface-secondary);
+  animation: skeletonFade 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #302723 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #302723 !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
