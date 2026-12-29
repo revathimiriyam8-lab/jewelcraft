@@ -199,3 +199,70 @@ export interface EarringParams {
   backingType: ClaspType;
   stoneId: string;
   stoneCut: GemstoneCut;
+  stoneSizeMm: number;
+  settingType: SettingType;
+  accentDrop: boolean;
+}
+
+export interface BraceletParams {
+  style: BraceletStyle;
+  wristCircumferenceMm: number; // 140 - 210
+  widthMm: number; // 2 - 18
+  thicknessMm: number;
+  claspType: ClaspType;
+  stoneId: string;
+  stoneCut: GemstoneCut;
+  stoneSizeMm: number;
+  linkPattern: 'uniform' | 'alternating' | 'graduated';
+  charmCount: number;
+}
+
+export interface DesignParams {
+  ring: RingParams;
+  necklace: NecklaceParams;
+  earring: EarringParams;
+  bracelet: BraceletParams;
+}
+
+export interface DesignVariant {
+  id: string;
+  name: string;
+  metalId: string;
+  finishId: string;
+  primaryStoneId: string;
+  primaryCut: GemstoneCut;
+  metalTintShift: number; // -20 to 20 warmth
+  glossOverride: number; // 0 to 1
+  highlightIntensity: number; // 0.4 to 1.6
+  params: DesignParams;
+  components: CanvasComponent[];
+  createdAt: string;
+}
+
+export interface DesignRecord {
+  id: string;
+  projectId: string | null;
+  userId: string | null;
+  name: string;
+  subtitle: string;
+  category: JewelryCategory;
+  isTemplate: boolean;
+  metalId: string;
+  finishId: string;
+  metalTintShift: number;
+  glossOverride: number;
+  highlightIntensity: number;
+  params: DesignParams;
+  components: CanvasComponent[];
+  variants: DesignVariant[];
+  activeVariantId: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SpecificationRecord {
+  id: string;
+  designId: string;
+  userId: string;
+  designName: string;
