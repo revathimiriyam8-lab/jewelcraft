@@ -65,3 +65,70 @@ export type ComponentKind =
 export interface UserPublic {
   id: string;
   name: string;
+  email: string;
+  role: 'designer' | 'atelier';
+  bio: string;
+  preferredUnit: 'mm' | 'in';
+  studioTheme: 'light' | 'dark';
+  defaultMetalId: string;
+  defaultFinishId: string;
+  createdAt: string;
+}
+
+export interface ProjectRecord {
+  id: string;
+  userId: string;
+  name: string;
+  description: string;
+  category: JewelryCategory;
+  status: 'Active' | 'Concept' | 'Archived';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MetalMaterial {
+  id: string;
+  name: string;
+  karat: string;
+  family: 'gold' | 'silver' | 'platinum';
+  hex: string;
+  highlightHex: string;
+  shadowHex: string;
+  metalness: number;
+  roughness: number;
+  densityGcm3: number;
+  description: string;
+}
+
+export interface SurfaceFinish {
+  id: string;
+  name: string;
+  roughnessDelta: number;
+  anisotropy: number;
+  bumpPattern: 'smooth' | 'brushed' | 'matte' | 'hammered' | 'engraved' | 'oxidized';
+  description: string;
+}
+
+export interface GemstoneSpec {
+  id: string;
+  name: string;
+  family: string;
+  colorHex: string;
+  accentHex: string;
+  deepHex: string;
+  opacity: number;
+  ior: number;
+  mohs: number;
+  densityGcm3: number;
+  defaultCut: GemstoneCut;
+  description: string;
+}
+
+export interface LibraryComponent {
+  id: string;
+  name: string;
+  kind: ComponentKind;
+  category: JewelryCategory | 'all';
+  defaultWidthMm: number;
+  defaultHeightMm: number;
+  shape: string;
