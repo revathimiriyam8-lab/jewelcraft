@@ -560,3 +560,97 @@ async function startServer(): Promise<void> {
       status: 'Active',
       createdAt: now,
       updatedAt: now,
+    };
+    const all = readJsonFile<ProjectRecord[]>('projects.json', []);
+    all.unshift(project);
+    writeJsonAtomic('projects.json', all);
+    res.status(201).json({ project });
+  });
+
+  app.put('/api/projects/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<ProjectRecord[]>('projects.json', []);
+    const idx = all.findIndex((p) => p.id === req.params.id && p.userId === req.user!.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+    const nextStatus =
+      req.body?.status === 'Active' || req.body?.status === 'Concept' || req.body?.status === 'Archived'
+        ? req.body.status
+        : all[idx].status;
+    all[idx] = {
+      ...all[idx],
+      name: sanitizeString(req.body?.name, 100, all[idx].name) || all[idx].name,
+      description: sanitizeString(req.body?.description, 320, all[idx].description),
+      category: isSafeCategory(req.body?.category) ? req.body.category : all[idx].category,
+      status: nextStatus,
+      updatedAt: new Date().toISOString(),
+    };
+    writeJsonAtomic('projects.json', all);
+    res.json({ project: all[idx] });
+  });
+
+  app.post('/api/projects/:id/duplicate', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<ProjectRecord[]>('projects.json', []);
+    const src = all.find((p) => p.id === req.params.id && p.userId === req.user!.id);
+    if (!src) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const copy: ProjectRecord = {
+      ...src,
+      id: `proj-${crypto.randomUUID().slice(0, 8)}`,
+      name: `${src.name} Copy`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    all.unshift(copy);
+    writeJsonAtomic('projects.json', all);
+
+    // Duplicate attached designs
+    const designs = readJsonFile<DesignRecord[]>('designs.json', []);
+    const clones = designs
+      .filter((d) => d.projectId === src.id && d.userId === req.user!.id)
+      .map((d) => ({
+        ...JSON.parse(JSON.stringify(d)),
+        id: `des-${crypto.randomUUID().slice(0, 8)}`,
+        projectId: copy.id,
+        createdAt: now,
+        updatedAt: now,
+      }));
+    if (clones.length > 0) {
+      writeJsonAtomic('designs.json', [...clones, ...designs]);
+    }
+    res.status(201).json({ project: copy, designsCreated: clones.length });
+  });
+
+  app.delete('/api/projects/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<ProjectRecord[]>('projects.json', []);
+    const remaining = all.filter((p) => !(p.id === req.params.id && p.userId === req.user!.id));
+    if (remaining.length === all.length) {
+      res.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+    writeJsonAtomic('projects.json', remaining);
+
+    // Keep designs unassigned rather than destroying user work abruptly
+    const designs = readJsonFile<DesignRecord[]>('designs.json', []);
+    const updatedDesigns = designs.map((d) =>
+      d.projectId === req.params.id && d.userId === req.user!.id ? { ...d, projectId: null } : d
+    );
+    writeJsonAtomic('designs.json', updatedDesigns);
+    res.json({ ok: true });
+  });
+
+  // --- Designs CRUD ---
+  app.get('/api/designs', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const userDesigns = all.filter((d) => d.userId === req.user!.id && !d.isTemplate);
+    res.json({ designs: userDesigns });
+  });
+
+  app.post('/api/designs', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const now = new Date().toISOString();
+    const category = isSafeCategory(req.body?.category) ? req.body.category : 'ring';
