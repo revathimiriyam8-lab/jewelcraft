@@ -841,3 +841,96 @@ async function startServer(): Promise<void> {
           metalTintShift: 0,
           glossOverride: 0.8,
           highlightIntensity: 1.05,
+          params: safeParams,
+          components: Array.isArray(raw.components) ? raw.components.slice(0, 120) : [],
+          createdAt: now,
+        },
+      ],
+      activeVariantId: varId,
+      notes: sanitizeString(raw.notes, 1000),
+      createdAt: now,
+      updatedAt: now,
+    };
+    all.unshift(imported);
+    writeJsonAtomic('designs.json', all);
+    res.status(201).json({ design: imported });
+  });
+
+  // --- Specification Sheets ---
+  app.get('/api/specifications', requireAuth, (req: AuthedRequest, res) => {
+    const specs = readJsonFile<SpecificationRecord[]>('specifications.json', []).filter((s) => s.userId === req.user!.id);
+    res.json({ specifications: specs });
+  });
+
+  app.post('/api/specifications/generate/:designId', requireAuth, (req: AuthedRequest, res) => {
+    const designs = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const design = designs.find(
+      (d) => d.id === req.params.designId && (d.userId === req.user!.id || d.isTemplate)
+    );
+    if (!design) {
+      res.status(404).json({ error: 'Design not found.' });
+      return;
+    }
+    const materialBundle = readJsonFile('materials.json', { materials: SEED_MATERIALS, finishes: SEED_FINISHES });
+    const gemstones = readJsonFile('gemstones.json', SEED_GEMSTONES);
+    const spec = computeSpecification(
+      design,
+      materialBundle.materials,
+      materialBundle.finishes,
+      gemstones,
+      req.user!.id
+    );
+    const specs = readJsonFile<SpecificationRecord[]>('specifications.json', []);
+    const idx = specs.findIndex((s) => s.id === spec.id && s.userId === req.user!.id);
+    if (idx === -1) specs.unshift(spec);
+    else specs[idx] = spec;
+    writeJsonAtomic('specifications.json', specs);
+    res.status(201).json({ specification: spec });
+  });
+
+  // --- Full Workspace Backup Download ---
+  app.get('/api/backup', requireAuth, (req: AuthedRequest, res) => {
+    const projects = readJsonFile<ProjectRecord[]>('projects.json', []).filter((p) => p.userId === req.user!.id);
+    const designs = readJsonFile<DesignRecord[]>('designs.json', []).filter((d) => d.userId === req.user!.id && !d.isTemplate);
+    const specifications = readJsonFile<SpecificationRecord[]>('specifications.json', []).filter((s) => s.userId === req.user!.id);
+    const settingsList = readJsonFile<StudioSettings[]>('settings.json', []);
+    const settings = settingsList.find((s) => s.userId === req.user!.id) || null;
+    res.json({
+      exportedAt: new Date().toISOString(),
+      app: 'JewelCraft',
+      user: toPublicUser(req.user!),
+      projects,
+      designs,
+      specifications,
+      settings,
+    });
+  });
+
+  // Vite dev middleware or production static build
+  if (!IS_PROD) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(ROOT_DIR, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/api/')) {
+        res.status(404).json({ error: 'API route not found.' });
+        return;
+      }
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`JewelCraft studio server listening on port ${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start JewelCraft server:', err);
+  process.exit(1);
+});
