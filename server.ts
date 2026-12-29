@@ -747,3 +747,97 @@ async function startServer(): Promise<void> {
       finishId: sanitizeString(req.body?.finishId, 60, existing.finishId),
       metalTintShift: Math.max(-20, Math.min(20, Number(req.body?.metalTintShift ?? existing.metalTintShift))),
       glossOverride: Math.max(0, Math.min(1, Number(req.body?.glossOverride ?? existing.glossOverride))),
+      highlightIntensity: Math.max(0.4, Math.min(1.6, Number(req.body?.highlightIntensity ?? existing.highlightIntensity))),
+      params: req.body?.params ? req.body.params : existing.params,
+      components: Array.isArray(req.body?.components) ? req.body.components.slice(0, 120) : existing.components,
+      variants: Array.isArray(req.body?.variants) ? req.body.variants.slice(0, 12) : existing.variants,
+      activeVariantId: sanitizeString(req.body?.activeVariantId, 60, existing.activeVariantId),
+      notes: sanitizeString(req.body?.notes, 1500, existing.notes),
+      updatedAt: new Date().toISOString(),
+    };
+
+    all[idx] = updated;
+    writeJsonAtomic('designs.json', all);
+    res.json({ design: updated });
+  });
+
+  app.post('/api/designs/:id/duplicate', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const src = all.find(
+      (d) => d.id === req.params.id && (d.isTemplate || d.userId === req.user!.id)
+    );
+    if (!src) {
+      res.status(404).json({ error: 'Design or template not found.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const projectId =
+      typeof req.body?.projectId === 'string' && req.body.projectId
+        ? req.body.projectId
+        : src.userId === req.user!.id
+          ? src.projectId
+          : null;
+
+    const clone: DesignRecord = {
+      ...JSON.parse(JSON.stringify(src)),
+      id: `des-${crypto.randomUUID().slice(0, 8)}`,
+      userId: req.user!.id,
+      projectId,
+      isTemplate: false,
+      name: src.isTemplate ? src.name : `${src.name} Copy`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    all.unshift(clone);
+    writeJsonAtomic('designs.json', all);
+    res.status(201).json({ design: clone });
+  });
+
+  app.delete('/api/designs/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const remaining = all.filter((d) => !(d.id === req.params.id && d.userId === req.user!.id && !d.isTemplate));
+    if (remaining.length === all.length) {
+      res.status(404).json({ error: 'Design not found.' });
+      return;
+    }
+    writeJsonAtomic('designs.json', remaining);
+    res.json({ ok: true });
+  });
+
+  // --- Import JSON Design ---
+  app.post('/api/designs/import', requireAuth, (req: AuthedRequest, res) => {
+    const raw = req.body?.design;
+    if (!raw || typeof raw !== 'object' || !isSafeCategory(raw.category)) {
+      res.status(400).json({ error: 'Imported JSON file must contain a valid JewelCraft design object.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const varId = `v-${crypto.randomUUID().slice(0, 8)}`;
+    const safeParams = raw.params && typeof raw.params === 'object' ? raw.params : defaultDesignParams();
+    const imported: DesignRecord = {
+      id: `des-${crypto.randomUUID().slice(0, 8)}`,
+      projectId: null,
+      userId: req.user!.id,
+      name: sanitizeString(raw.name, 100, 'Imported Design'),
+      subtitle: sanitizeString(raw.subtitle, 120, 'Imported from JSON'),
+      category: raw.category,
+      isTemplate: false,
+      metalId: sanitizeString(raw.metalId, 60, 'metal-18k-yellow'),
+      finishId: sanitizeString(raw.finishId, 60, 'finish-high-polish'),
+      metalTintShift: Math.max(-20, Math.min(20, Number(raw.metalTintShift || 0))),
+      glossOverride: Math.max(0, Math.min(1, Number(raw.glossOverride ?? 0.8))),
+      highlightIntensity: Math.max(0.4, Math.min(1.6, Number(raw.highlightIntensity ?? 1.05))),
+      params: safeParams,
+      components: Array.isArray(raw.components) ? raw.components.slice(0, 120) : [],
+      variants: [
+        {
+          id: varId,
+          name: 'Imported Concept',
+          metalId: sanitizeString(raw.metalId, 60, 'metal-18k-yellow'),
+          finishId: sanitizeString(raw.finishId, 60, 'finish-high-polish'),
+          primaryStoneId: 'gem-diamond',
+          primaryCut: 'round',
+          metalTintShift: 0,
+          glossOverride: 0.8,
+          highlightIntensity: 1.05,
