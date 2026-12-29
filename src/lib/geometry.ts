@@ -56,3 +56,61 @@ export function getGemstonePath(cut: GemstoneCut, rx: number, ry: number): strin
 
 export function getGemstoneTablePath(cut: GemstoneCut, rx: number, ry: number): string {
   return getGemstonePath(cut, rx * 0.58, ry * 0.58);
+}
+
+/** Escape text for safe standalone SVG export */
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/** Build a clean standalone SVG string representing a design for gallery previews and exports */
+export function buildDesignSvgString(
+  design: DesignRecord,
+  materials: MetalMaterial[],
+  finishes: SurfaceFinish[],
+  gemstones: GemstoneSpec[],
+  options?: { width?: number; height?: number; backdrop?: 'ivory' | 'espresso' | 'transparent' }
+): string {
+  const width = options?.width ?? 640;
+  const height = options?.height ?? 480;
+  const backdrop = options?.backdrop ?? 'ivory';
+
+  const metal = materials.find((m) => m.id === design.metalId) || materials[0];
+  const finish = finishes.find((f) => f.id === design.finishId) || finishes[0];
+  const baseHex = adjustHex(metal.hex, design.metalTintShift || 0);
+  const hiHex = adjustHex(metal.highlightHex, design.metalTintShift || 0);
+  const shHex = adjustHex(metal.shadowHex, design.metalTintShift || 0);
+  const getStone = (id?: string) => gemstones.find((g) => g.id === id) || gemstones[0];
+
+  const bgRect =
+    backdrop === 'transparent'
+      ? ''
+      : `<rect width="400" height="300" fill="${backdrop === 'espresso' ? '#211B18' : '#F4EFE5'}" />`;
+
+  const gridLines =
+    backdrop === 'transparent'
+      ? ''
+      : `<g opacity="${backdrop === 'espresso' ? '0.07' : '0.06'}" stroke="${backdrop === 'espresso' ? '#F4EFE5' : '#302723'}" stroke-width="0.6">
+          <line x1="200" y1="20" x2="200" y2="280"/>
+          <line x1="40" y1="150" x2="360" y2="150"/>
+          <circle cx="200" cy="150" r="88" fill="none" stroke-dasharray="3 4"/>
+        </g>`;
+
+  const parts: string[] = [];
+
+  // Category Hero Silhouette Base
+  if (design.category === 'ring') {
+    const r = design.params.ring;
+    const stone = getStone(r.stoneId);
+    const bandThicknessPx = Math.max(8, r.bandWidthMm * 3.1);
+    const innerR = 54 + (r.ringSizeUs - 6.5) * 2.1;
+    const sRx = r.stoneSizeMm * (r.stoneCut === 'emerald' || r.stoneCut === 'pear' || r.stoneCut === 'marquise' ? 2.1 : 2.3);
+    const sRy = r.stoneSizeMm * (r.stoneCut === 'oval' || r.stoneCut === 'pear' || r.stoneCut === 'marquise' ? 2.9 : 2.3);
+
+    parts.push(`
+      <g transform="translate(200, 162)">
+        <ellipse cx="0" cy="${innerR * 0.2}" rx="${innerR + bandThicknessPx * 0.4}" ry="${innerR * 0.85}" fill="none" stroke="url(#metalGrad)" stroke-width="${bandThicknessPx}" />
