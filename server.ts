@@ -654,3 +654,96 @@ async function startServer(): Promise<void> {
     const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
     const now = new Date().toISOString();
     const category = isSafeCategory(req.body?.category) ? req.body.category : 'ring';
+    const name = sanitizeString(req.body?.name, 100) || `Untitled ${category} study`;
+    const projectId = typeof req.body?.projectId === 'string' && req.body.projectId ? req.body.projectId : null;
+
+    // Verify project belongs to user if provided
+    if (projectId) {
+      const projects = readJsonFile<ProjectRecord[]>('projects.json', []);
+      if (!projects.some((p) => p.id === projectId && p.userId === req.user!.id)) {
+        res.status(403).json({ error: 'Selected project was not found in your workspace.' });
+        return;
+      }
+    }
+
+    const params = req.body?.params ? req.body.params : defaultDesignParams();
+    const components = Array.isArray(req.body?.components) ? req.body.components.slice(0, 100) : [];
+    const metalId = sanitizeString(req.body?.metalId, 60, req.user!.defaultMetalId || 'metal-18k-yellow');
+    const finishId = sanitizeString(req.body?.finishId, 60, req.user!.defaultFinishId || 'finish-high-polish');
+    const varId = `v-${crypto.randomUUID().slice(0, 8)}`;
+
+    const design: DesignRecord = {
+      id: `des-${crypto.randomUUID().slice(0, 8)}`,
+      projectId,
+      userId: req.user!.id,
+      name,
+      subtitle: sanitizeString(req.body?.subtitle, 120, 'Conceptual jewelry study'),
+      category,
+      isTemplate: false,
+      metalId,
+      finishId,
+      metalTintShift: Number(req.body?.metalTintShift || 0),
+      glossOverride: Number(req.body?.glossOverride ?? 0.8),
+      highlightIntensity: Number(req.body?.highlightIntensity ?? 1.05),
+      params,
+      components,
+      variants: [
+        {
+          id: varId,
+          name: 'Primary Concept',
+          metalId,
+          finishId,
+          primaryStoneId:
+            category === 'ring'
+              ? params.ring.stoneId
+              : category === 'necklace'
+                ? params.necklace.pendantStoneId
+                : category === 'earring'
+                  ? params.earring.stoneId
+                  : params.bracelet.stoneId,
+          primaryCut:
+            category === 'ring'
+              ? params.ring.stoneCut
+              : category === 'necklace'
+                ? params.necklace.pendantCut
+                : category === 'earring'
+                  ? params.earring.stoneCut
+                  : params.bracelet.stoneCut,
+          metalTintShift: Number(req.body?.metalTintShift || 0),
+          glossOverride: Number(req.body?.glossOverride ?? 0.8),
+          highlightIntensity: Number(req.body?.highlightIntensity ?? 1.05),
+          params,
+          components,
+          createdAt: now,
+        },
+      ],
+      activeVariantId: varId,
+      notes: sanitizeString(req.body?.notes, 1000),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    all.unshift(design);
+    writeJsonAtomic('designs.json', all);
+    res.status(201).json({ design });
+  });
+
+  app.put('/api/designs/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = readJsonFile<DesignRecord[]>('designs.json', createSeedTemplates());
+    const idx = all.findIndex((d) => d.id === req.params.id && d.userId === req.user!.id && !d.isTemplate);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Design not found.' });
+      return;
+    }
+
+    const existing = all[idx];
+    const updated: DesignRecord = {
+      ...existing,
+      name: sanitizeString(req.body?.name, 100, existing.name) || existing.name,
+      subtitle: sanitizeString(req.body?.subtitle, 120, existing.subtitle),
+      projectId: req.body?.projectId === null ? null : sanitizeString(req.body?.projectId, 60, existing.projectId || '') || existing.projectId,
+      category: isSafeCategory(req.body?.category) ? req.body.category : existing.category,
+      metalId: sanitizeString(req.body?.metalId, 60, existing.metalId),
+      finishId: sanitizeString(req.body?.finishId, 60, existing.finishId),
+      metalTintShift: Math.max(-20, Math.min(20, Number(req.body?.metalTintShift ?? existing.metalTintShift))),
+      glossOverride: Math.max(0, Math.min(1, Number(req.body?.glossOverride ?? existing.glossOverride))),
