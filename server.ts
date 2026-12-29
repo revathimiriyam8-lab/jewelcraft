@@ -373,3 +373,96 @@ async function startServer(): Promise<void> {
     };
     res.json({ user: toPublicUser(user), settings: userSettings });
   });
+
+  app.post('/api/auth/register', (req, res) => {
+    if (!checkCsrfIfCookieAuth(req)) {
+      res.status(403).json({ error: 'Request origin could not be verified.' });
+      return;
+    }
+    const name = sanitizeString(req.body?.name, 80);
+    const email = sanitizeString(req.body?.email, 120).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (name.length < 2) {
+      res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
+      return;
+    }
+    if (!isValidEmail(email)) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
+    if (password.length < 8) {
+      res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+      return;
+    }
+
+    const users = readJsonFile<StoredUser[]>('users.json', []);
+    if (users.some((u) => u.email === email)) {
+      res.status(409).json({ error: 'An account with this email already exists. Try signing in instead.' });
+      return;
+    }
+
+    const newUser: StoredUser = {
+      id: `usr-${crypto.randomUUID().slice(0, 10)}`,
+      name,
+      email,
+      role: 'designer',
+      bio: 'Independent jewelry designer exploring heirloom proportions.',
+      preferredUnit: 'mm',
+      studioTheme: 'light',
+      defaultMetalId: 'metal-18k-yellow',
+      defaultFinishId: 'finish-high-polish',
+      passwordHash: hashPassword(password),
+      createdAt: new Date().toISOString(),
+    };
+    users.push(newUser);
+    writeJsonAtomic('users.json', users);
+    seedStarterWorkspaceForUser(newUser.id);
+
+    const token = crypto.randomBytes(32).toString('hex');
+    sessions.set(token, { userId: newUser.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
+    setSessionCookie(res, req, token);
+
+    const settingsList = readJsonFile<StudioSettings[]>('settings.json', []);
+    const userSettings = settingsList.find((s) => s.userId === newUser.id);
+
+    res.status(201).json({ token, user: toPublicUser(newUser), settings: userSettings });
+  });
+
+  app.post('/api/auth/login', (req, res) => {
+    if (!checkCsrfIfCookieAuth(req)) {
+      res.status(403).json({ error: 'Request origin could not be verified.' });
+      return;
+    }
+    const email = sanitizeString(req.body?.email, 120).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!isValidEmail(email) || !password) {
+      res.status(400).json({ error: 'Enter both your email address and password.' });
+      return;
+    }
+
+    const users = readJsonFile<StoredUser[]>('users.json', []);
+    const user = users.find((u) => u.email === email);
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      res.status(401).json({ error: 'Email or password does not match our records.' });
+      return;
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    sessions.set(token, { userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
+    setSessionCookie(res, req, token);
+
+    const settingsList = readJsonFile<StudioSettings[]>('settings.json', []);
+    const userSettings = settingsList.find((s) => s.userId === user.id);
+
+    res.json({ token, user: toPublicUser(user), settings: userSettings });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    const token = extractToken(req);
+    if (token) sessions.delete(token);
+    clearSessionCookie(res, req);
+    res.json({ ok: true });
+  });
+
