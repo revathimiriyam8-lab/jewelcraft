@@ -90,3 +90,49 @@ export const api = {
     }),
   updateProject: (id: string, payload: Partial<ProjectRecord>) =>
     apiRequest<{ project: ProjectRecord }>(`/api/projects/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  duplicateProject: (id: string) =>
+    apiRequest<{ project: ProjectRecord; designsCreated: number }>(`/api/projects/${encodeURIComponent(id)}/duplicate`, {
+      method: 'POST',
+    }),
+  deleteProject: (id: string) =>
+    apiRequest<{ ok: boolean }>(`/api/projects/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  getDesigns: () => apiRequest<{ designs: DesignRecord[] }>('/api/designs'),
+  createDesign: (payload: Partial<DesignRecord>) =>
+    apiRequest<{ design: DesignRecord }>('/api/designs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateDesign: (id: string, payload: Partial<DesignRecord>) =>
+    apiRequest<{ design: DesignRecord }>(`/api/designs/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  duplicateDesign: (id: string, projectId?: string | null) =>
+    apiRequest<{ design: DesignRecord }>(`/api/designs/${encodeURIComponent(id)}/duplicate`, {
+      method: 'POST',
+      body: JSON.stringify({ projectId }),
+    }),
+  deleteDesign: (id: string) =>
+    apiRequest<{ ok: boolean }>(`/api/designs/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  importDesign: (design: unknown) =>
+    apiRequest<{ design: DesignRecord }>('/api/designs/import', {
+      method: 'POST',
+      body: JSON.stringify({ design }),
+    }),
+
+  getSpecifications: () => apiRequest<{ specifications: SpecificationRecord[] }>('/api/specifications'),
+  generateSpecification: (designId: string) =>
+    apiRequest<{ specification: SpecificationRecord }>(`/api/specifications/generate/${encodeURIComponent(designId)}`, {
+      method: 'POST',
+    }),
+
+  downloadBackup: () => apiRequest<Record<string, unknown>>('/api/backup'),
+};
