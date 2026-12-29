@@ -266,3 +266,69 @@ export interface SpecificationRecord {
   designId: string;
   userId: string;
   designName: string;
+  category: JewelryCategory;
+  metalName: string;
+  finishName: string;
+  estimatedMetalGrams: number;
+  totalStoneCount: number;
+  estimatedTotalCarats: number;
+  dimensionsSummary: string;
+  stoneBreakdown: Array<{
+    name: string;
+    cut: string;
+    sizeMm: string;
+    count: number;
+    estimatedCarats: number;
+  }>;
+  componentSummary: Array<{
+    label: string;
+    kind: string;
+    dimensions: string;
+    notes: string;
+  }>;
+  disclaimer: string;
+  createdAt: string;
+}
+
+export interface StudioSettings {
+  userId: string;
+  preferredUnit: 'mm' | 'in';
+  gridSnap: boolean;
+  gridSizeMm: number;
+  showDimensionsOverlay: boolean;
+  autosaveSeconds: number;
+  defaultBackdrop: 'ivory' | 'espresso' | 'transparent';
+  updatedAt: string;
+}
+
+export interface DesignPreset {
+  id: string;
+  name: string;
+  metalId: string;
+  finishId: string;
+  glossOverride: number;
+  highlightIntensity: number;
+  metalTintShift: number;
+  note: string;
+}
+
+export interface CatalogBundle {
+  materials: MetalMaterial[];
+  finishes: SurfaceFinish[];
+  gemstones: GemstoneSpec[];
+  components: LibraryComponent[];
+  presets: DesignPreset[];
+}
+
+export type StudioView =
+  | 'dashboard'
+  | 'workspace'
+  | 'projects'
+  | 'gallery'
+  | 'gemstones'
+  | 'materials'
+  | 'settings-designer'
+  | 'components'
+  | 'specs'
+  | 'export'
+  | 'profile';
