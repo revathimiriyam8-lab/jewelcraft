@@ -591,3 +591,102 @@ export function defaultDesignParams(): DesignParams {
       charmCount: 1,
       beadSpacingMm: 12,
     },
+    earring: {
+      style: 'drop',
+      mirrorPair: true,
+      dropLengthMm: 28,
+      hoopDiameterMm: 16,
+      wireThicknessMm: 1.4,
+      backingType: 'leverback',
+      stoneId: 'gem-morganite',
+      stoneCut: 'pear',
+      stoneSizeMm: 8,
+      settingType: 'prong',
+      accentDrop: true,
+    },
+    bracelet: {
+      style: 'tennis',
+      wristCircumferenceMm: 165,
+      widthMm: 4.5,
+      thicknessMm: 2.6,
+      claspType: 'box',
+      stoneId: 'gem-sapphire',
+      stoneCut: 'round',
+      stoneSizeMm: 4.2,
+      linkPattern: 'uniform',
+      charmCount: 0,
+    },
+  };
+}
+
+export function createSeedTemplates(): DesignRecord[] {
+  const now = '2026-11-18T09:30:00.000Z';
+
+  const makeVariant = (
+    id: string,
+    name: string,
+    metalId: string,
+    finishId: string,
+    primaryStoneId: string,
+    primaryCut: GemstoneCut,
+    params: DesignParams,
+    components: CanvasComponent[]
+  ) => ({
+    id,
+    name,
+    metalId,
+    finishId,
+    primaryStoneId,
+    primaryCut,
+    metalTintShift: 0,
+    glossOverride: finishId === 'finish-high-polish' ? 0.88 : 0.56,
+    highlightIntensity: 1.05,
+    params,
+    components,
+    createdAt: now,
+  });
+
+  const ring1Params = defaultDesignParams();
+  ring1Params.ring = {
+    ringSizeUs: 6.5,
+    bandWidthMm: 2.4,
+    bandThicknessMm: 1.85,
+    profile: 'cathedral',
+    settingType: 'halo',
+    prongCount: 4,
+    stoneId: 'gem-sapphire',
+    stoneCut: 'oval',
+    stoneSizeMm: 9.2,
+    accentStones: true,
+    accentCount: 10,
+    milgrain: true,
+    engraving: 'Sorelle No. 04',
+  };
+  const ring1Comps: CanvasComponent[] = [
+    { id: 'r1-band', label: 'Cathedral Shank', kind: 'band', x: 0, y: 12, width: 64, height: 10, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'band' },
+    { id: 'r1-halo', label: 'Oval Halo Ring', kind: 'halo', x: 0, y: -12, width: 28, height: 34, rotation: 0, zIndex: 2, visible: true, locked: false, settingType: 'halo', shape: 'halo' },
+    { id: 'r1-stone', label: 'Center Sapphire', kind: 'stone', x: 0, y: -12, width: 19, height: 25, rotation: 0, zIndex: 3, visible: true, locked: false, gemstoneId: 'gem-sapphire', cut: 'oval', shape: 'oval' },
+    { id: 'r1-side-l', label: 'Side Diamond L', kind: 'stone', x: -24, y: 12, width: 6, height: 6, rotation: 0, zIndex: 4, visible: true, locked: false, gemstoneId: 'gem-diamond', cut: 'round', shape: 'round' },
+    { id: 'r1-side-r', label: 'Side Diamond R', kind: 'stone', x: 24, y: 12, width: 6, height: 6, rotation: 0, zIndex: 4, visible: true, locked: false, gemstoneId: 'gem-diamond', cut: 'round', shape: 'round' },
+  ];
+
+  const ring2Params = defaultDesignParams();
+  ring2Params.ring = {
+    ringSizeUs: 7,
+    bandWidthMm: 4.2,
+    bandThicknessMm: 2.1,
+    profile: 'flat',
+    settingType: 'bezel',
+    prongCount: 4,
+    stoneId: 'gem-emerald',
+    stoneCut: 'emerald',
+    stoneSizeMm: 8.6,
+    accentStones: false,
+    accentCount: 0,
+    milgrain: false,
+    engraving: 'Atelier V',
+  };
+  const ring2Comps: CanvasComponent[] = [
+    { id: 'r2-band', label: 'Flat Satin Band', kind: 'band', x: 0, y: 10, width: 68, height: 14, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'band' },
+    { id: 'r2-bezel', label: 'Step Bezel Collar', kind: 'setting', x: 0, y: -10, width: 28, height: 22, rotation: 0, zIndex: 2, visible: true, locked: false, settingType: 'bezel', shape: 'bezel' },
+    { id: 'r2-stone', label: 'East West Emerald', kind: 'stone', x: 0, y: -10, width: 22, height: 16, rotation: 0, zIndex: 3, visible: true, locked: false, gemstoneId: 'gem-emerald', cut: 'emerald', shape: 'emerald' },
