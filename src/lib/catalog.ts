@@ -986,3 +986,101 @@ export function computeSpecification(
 
     const pendant = getStone(n.pendantStoneId);
     stoneBreakdown.push({
+      name: pendant.name,
+      cut: n.pendantCut,
+      sizeMm: `${n.pendantSizeMm.toFixed(1)} mm`,
+      count: Math.max(1, n.charmCount),
+      estimatedCarats: Number((estimateCarats(pendant, n.pendantCut, n.pendantSizeMm) * Math.max(1, n.charmCount)).toFixed(2)),
+    });
+  } else if (design.category === 'earring') {
+    const e = design.params.earring;
+    const mult = e.mirrorPair ? 2 : 1;
+    metalVolumeCm3 = ((e.style === 'hoop' ? Math.PI * e.hoopDiameterMm : e.dropLengthMm) * e.wireThicknessMm * 2.2 * mult) / 1000;
+    dimensionsSummary = `${e.style} · ${e.mirrorPair ? 'Matched pair' : 'Single piece'} · ${e.style === 'hoop' ? `${e.hoopDiameterMm} mm hoop` : `${e.dropLengthMm} mm drop`} · ${e.backingType} backing`;
+
+    const primary = getStone(e.stoneId);
+    stoneBreakdown.push({
+      name: primary.name,
+      cut: e.stoneCut,
+      sizeMm: `${e.stoneSizeMm.toFixed(1)} mm`,
+      count: mult,
+      estimatedCarats: Number((estimateCarats(primary, e.stoneCut, e.stoneSizeMm) * mult).toFixed(2)),
+    });
+  } else if (design.category === 'bracelet') {
+    const b = design.params.bracelet;
+    metalVolumeCm3 = (b.wristCircumferenceMm * b.widthMm * b.thicknessMm * 0.34) / 1000;
+    dimensionsSummary = `${b.wristCircumferenceMm} mm circumference · ${b.widthMm.toFixed(1)} mm width · ${b.style} · ${b.claspType} clasp`;
+
+    const stoneCount = b.style === 'tennis' ? Math.max(12, Math.round(b.wristCircumferenceMm / (b.stoneSizeMm + 1.1))) : b.style === 'cuff' ? 2 : Math.max(1, b.charmCount);
+    const primary = getStone(b.stoneId);
+    stoneBreakdown.push({
+      name: primary.name,
+      cut: b.stoneCut,
+      sizeMm: `${b.stoneSizeMm.toFixed(1)} mm`,
+      count: stoneCount,
+      estimatedCarats: Number((estimateCarats(primary, b.stoneCut, b.stoneSizeMm) * stoneCount).toFixed(2)),
+    });
+  } else {
+    metalVolumeCm3 = 0.65 + design.components.length * 0.08;
+    dimensionsSummary = `Custom composition · ${design.components.length} arranged components`;
+    design.components
+      .filter((c) => c.kind === 'stone' || c.kind === 'bead')
+      .forEach((c) => {
+        const s = getStone(c.gemstoneId);
+        const sz = Math.max(c.width, c.height) * 0.45;
+        stoneBreakdown.push({
+          name: c.label,
+          cut: c.cut || 'round',
+          sizeMm: `${sz.toFixed(1)} mm`,
+          count: 1,
+          estimatedCarats: estimateCarats(s, c.cut || 'round', sz),
+        });
+      });
+  }
+
+  const estimatedMetalGrams = Number(Math.max(0.8, metalVolumeCm3 * metal.densityGcm3).toFixed(2));
+  const totalStoneCount = stoneBreakdown.reduce((acc, s) => acc + s.count, 0);
+  const estimatedTotalCarats = Number(stoneBreakdown.reduce((acc, s) => acc + s.estimatedCarats, 0).toFixed(2));
+
+  return {
+    id: `spec-${design.id}`,
+    designId: design.id,
+    userId,
+    designName: design.name,
+    category: design.category,
+    metalName: metal.name,
+    finishName: finish.name,
+    estimatedMetalGrams,
+    totalStoneCount,
+    estimatedTotalCarats,
+    dimensionsSummary,
+    stoneBreakdown,
+    componentSummary: design.components.map((c) => ({
+      label: c.label,
+      kind: c.kind,
+      dimensions: `${c.width.toFixed(1)} × ${c.height.toFixed(1)} mm`,
+      notes: c.settingType ? `${c.settingType} seat` : c.cut ? `${c.cut} cut` : `Rotated ${Math.round(c.rotation)}°`,
+    })),
+    disclaimer:
+      'Conceptual visualization estimate only. Simulated gemstone appearances, metal densities, and approximate weights are calculated from simplified geometric formulas and do not replace CAD engineering, shrinkage allowance, stone tolerance verification, or master bench inspection.',
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export function formatLength(mm: number, unit: 'mm' | 'in'): string {
+  if (unit === 'in') {
+    return `${(mm / 25.4).toFixed(2)} in`;
+  }
+  return `${mm.toFixed(1)} mm`;
+}
+
+export function formatCategoryLabel(cat: JewelryCategory): string {
+  const labels: Record<JewelryCategory, string> = {
+    ring: 'Ring',
+    necklace: 'Necklace',
+    earring: 'Earring',
+    bracelet: 'Bracelet',
+    custom: 'Custom',
+  };
+  return labels[cat];
+}
