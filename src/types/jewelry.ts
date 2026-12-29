@@ -132,3 +132,70 @@ export interface LibraryComponent {
   defaultWidthMm: number;
   defaultHeightMm: number;
   shape: string;
+  description: string;
+  gemstoneId?: string;
+  cut?: GemstoneCut;
+  settingType?: SettingType;
+}
+
+export interface CanvasComponent {
+  id: string;
+  label: string;
+  kind: ComponentKind;
+  x: number; // Logical mm-centered canvas coordinate (-100 to 100)
+  y: number;
+  width: number; // mm scaled on canvas
+  height: number;
+  rotation: number; // degrees
+  zIndex: number;
+  visible: boolean;
+  locked: boolean;
+  groupId?: string | null;
+  gemstoneId?: string;
+  cut?: GemstoneCut;
+  metalId?: string;
+  settingType?: SettingType;
+  prongCount?: 4 | 6 | 8;
+  shape?: string;
+  opacity?: number;
+  customColor?: string;
+}
+
+export interface RingParams {
+  ringSizeUs: number; // 4 - 12
+  bandWidthMm: number; // 1.5 - 10
+  bandThicknessMm: number; // 1.2 - 3.5
+  profile: BandProfile;
+  settingType: SettingType;
+  prongCount: 4 | 6 | 8;
+  stoneId: string;
+  stoneCut: GemstoneCut;
+  stoneSizeMm: number; // 3 - 14
+  accentStones: boolean;
+  accentCount: number;
+  milgrain: boolean;
+  engraving: string;
+}
+
+export interface NecklaceParams {
+  chainStyle: ChainStyle;
+  chainLengthIn: number; // 14 - 30
+  chainThicknessMm: number; // 1 - 6
+  claspType: ClaspType;
+  pendantStoneId: string;
+  pendantCut: GemstoneCut;
+  pendantSizeMm: number;
+  settingType: SettingType;
+  charmCount: number;
+  beadSpacingMm: number;
+}
+
+export interface EarringParams {
+  style: EarringStyle;
+  mirrorPair: boolean;
+  dropLengthMm: number;
+  hoopDiameterMm: number;
+  wireThicknessMm: number;
+  backingType: ClaspType;
+  stoneId: string;
+  stoneCut: GemstoneCut;
