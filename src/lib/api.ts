@@ -44,3 +44,49 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     const err = new Error(message) as Error & { status?: number };
     err.status = res.status;
     throw err;
+  }
+
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  getCatalog: () => apiRequest<CatalogBundle>('/api/catalog'),
+  getTemplates: () => apiRequest<{ templates: DesignRecord[] }>('/api/templates'),
+
+  me: () => apiRequest<{ user: UserPublic; settings: StudioSettings }>('/api/auth/me'),
+  register: (payload: { name: string; email: string; password: string }) =>
+    apiRequest<{ token: string; user: UserPublic; settings: StudioSettings }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (payload: { email: string; password: string }) =>
+    apiRequest<{ token: string; user: UserPublic; settings: StudioSettings }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  logout: () => apiRequest<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+  updateProfile: (payload: Partial<UserPublic>) =>
+    apiRequest<{ user: UserPublic }>('/api/auth/profile', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload: { currentPassword: string; newPassword: string }) =>
+    apiRequest<{ ok: boolean }>('/api/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  saveSettings: (payload: Partial<StudioSettings>) =>
+    apiRequest<{ settings: StudioSettings }>('/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  getProjects: () => apiRequest<{ projects: ProjectRecord[] }>('/api/projects'),
+  createProject: (payload: { name: string; description: string; category: JewelryCategory }) =>
+    apiRequest<{ project: ProjectRecord }>('/api/projects', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateProject: (id: string, payload: Partial<ProjectRecord>) =>
+    apiRequest<{ project: ProjectRecord }>(`/api/projects/${encodeURIComponent(id)}`, {
