@@ -690,3 +690,101 @@ export function createSeedTemplates(): DesignRecord[] {
     { id: 'r2-band', label: 'Flat Satin Band', kind: 'band', x: 0, y: 10, width: 68, height: 14, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'band' },
     { id: 'r2-bezel', label: 'Step Bezel Collar', kind: 'setting', x: 0, y: -10, width: 28, height: 22, rotation: 0, zIndex: 2, visible: true, locked: false, settingType: 'bezel', shape: 'bezel' },
     { id: 'r2-stone', label: 'East West Emerald', kind: 'stone', x: 0, y: -10, width: 22, height: 16, rotation: 0, zIndex: 3, visible: true, locked: false, gemstoneId: 'gem-emerald', cut: 'emerald', shape: 'emerald' },
+  ];
+
+  const neckParams = defaultDesignParams();
+  neckParams.necklace = {
+    chainStyle: 'cable',
+    chainLengthIn: 18,
+    chainThicknessMm: 1.9,
+    claspType: 'toggle',
+    pendantStoneId: 'gem-champagne-diamond',
+    pendantCut: 'cushion',
+    pendantSizeMm: 10.5,
+    settingType: 'bezel',
+    charmCount: 1,
+    beadSpacingMm: 14,
+  };
+  const neckComps: CanvasComponent[] = [
+    { id: 'n1-chain', label: 'Cable Chain Arc', kind: 'chain', x: 0, y: -16, width: 88, height: 42, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'chain' },
+    { id: 'n1-charm', label: 'Medallion Frame', kind: 'charm', x: 0, y: 20, width: 28, height: 28, rotation: 0, zIndex: 2, visible: true, locked: false, shape: 'medallion' },
+    { id: 'n1-stone', label: 'Champagne Cushion', kind: 'stone', x: 0, y: 20, width: 14, height: 14, rotation: 0, zIndex: 3, visible: true, locked: false, gemstoneId: 'gem-champagne-diamond', cut: 'cushion', shape: 'cushion' },
+  ];
+
+  const earParams = defaultDesignParams();
+  earParams.earring = {
+    style: 'drop',
+    mirrorPair: true,
+    dropLengthMm: 32,
+    hoopDiameterMm: 14,
+    wireThicknessMm: 1.5,
+    backingType: 'leverback',
+    stoneId: 'gem-morganite',
+    stoneCut: 'pear',
+    stoneSizeMm: 9.0,
+    settingType: 'prong',
+    accentDrop: true,
+  };
+  const earComps: CanvasComponent[] = [
+    { id: 'e1-top', label: 'Pearl Stud Head', kind: 'bead', x: 0, y: -26, width: 11, height: 11, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-pearl', cut: 'round', shape: 'pearl' },
+    { id: 'e1-drop', label: 'Morganite Pear Drop', kind: 'stone', x: 0, y: 12, width: 18, height: 26, rotation: 0, zIndex: 3, visible: true, locked: false, gemstoneId: 'gem-morganite', cut: 'pear', shape: 'pear' },
+    { id: 'e1-link', label: 'Drop Connector', kind: 'link', x: 0, y: -9, width: 4, height: 16, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'link' },
+  ];
+
+  const bracParams = defaultDesignParams();
+  bracParams.bracelet = {
+    style: 'tennis',
+    wristCircumferenceMm: 165,
+    widthMm: 5.2,
+    thicknessMm: 2.8,
+    claspType: 'box',
+    stoneId: 'gem-aquamarine',
+    stoneCut: 'round',
+    stoneSizeMm: 4.8,
+    linkPattern: 'uniform',
+    charmCount: 0,
+  };
+  const bracComps: CanvasComponent[] = [
+    { id: 'b1-link', label: 'Tennis Link Row', kind: 'band', x: 0, y: 0, width: 96, height: 12, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'band' },
+    { id: 'b1-s1', label: 'Aquamarine 01', kind: 'stone', x: -30, y: 0, width: 9, height: 9, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-aquamarine', cut: 'round', shape: 'round' },
+    { id: 'b1-s2', label: 'Aquamarine 02', kind: 'stone', x: -15, y: 0, width: 9, height: 9, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-aquamarine', cut: 'round', shape: 'round' },
+    { id: 'b1-s3', label: 'Aquamarine 03', kind: 'stone', x: 0, y: 0, width: 10, height: 10, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-aquamarine', cut: 'round', shape: 'round' },
+    { id: 'b1-s4', label: 'Aquamarine 04', kind: 'stone', x: 15, y: 0, width: 9, height: 9, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-aquamarine', cut: 'round', shape: 'round' },
+    { id: 'b1-s5', label: 'Aquamarine 05', kind: 'stone', x: 30, y: 0, width: 9, height: 9, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-aquamarine', cut: 'round', shape: 'round' },
+  ];
+
+  const cuffParams = defaultDesignParams();
+  cuffParams.bracelet = {
+    style: 'cuff',
+    wristCircumferenceMm: 162,
+    widthMm: 12,
+    thicknessMm: 3.1,
+    claspType: 'magnetic',
+    stoneId: 'gem-pearl',
+    stoneCut: 'round',
+    stoneSizeMm: 7.5,
+    linkPattern: 'alternating',
+    charmCount: 2,
+  };
+  const cuffComps: CanvasComponent[] = [
+    { id: 'c1-band', label: 'Hammered Open Cuff', kind: 'band', x: 0, y: 0, width: 88, height: 20, rotation: 0, zIndex: 1, visible: true, locked: false, shape: 'band' },
+    { id: 'c1-pearl-l', label: 'Terminal Pearl L', kind: 'bead', x: -34, y: 0, width: 13, height: 13, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-pearl', cut: 'round', shape: 'pearl' },
+    { id: 'c1-pearl-r', label: 'Terminal Pearl R', kind: 'bead', x: 34, y: 0, width: 13, height: 13, rotation: 0, zIndex: 2, visible: true, locked: false, gemstoneId: 'gem-pearl', cut: 'round', shape: 'pearl' },
+  ];
+
+  return [
+    {
+      id: 'tpl-sorelle-halo',
+      projectId: null,
+      userId: null,
+      name: 'Sorelle Oval Halo',
+      subtitle: 'Cathedral sapphire ring study',
+      category: 'ring',
+      isTemplate: true,
+      metalId: 'metal-platinum-950',
+      finishId: 'finish-high-polish',
+      metalTintShift: 0,
+      glossOverride: 0.9,
+      highlightIntensity: 1.15,
+      params: ring1Params,
+      components: ring1Comps,
