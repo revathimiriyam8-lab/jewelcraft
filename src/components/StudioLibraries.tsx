@@ -182,3 +182,95 @@ export const MaterialStudioView: React.FC<MaterialStudioProps> = ({
       {/* Interactive Live Swatch Bench */}
       <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-5">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--canvas-board)] p-6 flex flex-col items-center justify-center min-h-[240px]">
+            <svg viewBox="0 0 220 160" className="w-full max-w-[260px]" aria-label={`${metal.name} ${finish.name} sample`}>
+              <defs>
+                <linearGradient id="studio-swatch" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={hiHex} />
+                  <stop offset="45%" stopColor={baseHex} />
+                  <stop offset="100%" stopColor={shHex} />
+                </linearGradient>
+              </defs>
+              <rect x="20" y="24" width="180" height="112" rx="18" fill="url(#studio-swatch)" stroke={shHex} strokeWidth="1.2" />
+              <rect x="46" y="54" width="128" height="14" rx="7" fill="#FFFFFF" opacity={Math.min(0.55, (gloss * highlight) * 0.34)} />
+              {finish.bumpPattern === 'brushed' && (
+                <g stroke="#FFFFFF" opacity="0.16" strokeWidth="0.7">
+                  {Array.from({ length: 18 }).map((_, i) => (
+                    <line key={i} x1="28" y1={32 + i * 5.5} x2="192" y2={32 + i * 5.5} />
+                  ))}
+                </g>
+              )}
+              {finish.bumpPattern === 'hammered' && (
+                <g fill={shHex} opacity="0.14">
+                  <circle cx="62" cy="88" r="14" />
+                  <circle cx="104" cy="94" r="16" />
+                  <circle cx="148" cy="82" r="13" />
+                  <circle cx="132" cy="112" r="11" />
+                </g>
+              )}
+            </svg>
+            <p className="caption-3 text-[var(--text-primary)] mt-4">
+              {metal.name} · {finish.name}
+            </p>
+            <p className="caption-5 text-[var(--text-tertiary)] tabular-nums mt-0.5">
+              Fineness {metal.karat} · {metal.densityGcm3} g/cm³ · Roughness {Math.max(0.08, Math.min(0.85, metal.roughness + finish.roughnessDelta)).toFixed(2)}
+            </p>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 space-y-5">
+          <div>
+            <p className="title-4 text-[var(--text-primary)] mb-2">Metal alloys</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {catalog.materials.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setMetalId(m.id)}
+                  className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors duration-200 ${
+                    metalId === m.id
+                      ? 'bg-[var(--surface-primary-selected)] border-[var(--border-accent)]'
+                      : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <span className="block w-full h-5 rounded border border-[var(--border-subtle)] mb-2" style={{ backgroundColor: m.hex }} />
+                  <span className="caption-4 text-[var(--text-primary)] block truncate">{m.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block caption-4 text-[var(--text-primary)] mb-1 tabular-nums">
+                Warmth shift ({tintShift > 0 ? `+${tintShift}` : tintShift})
+              </label>
+              <input
+                type="range"
+                min={-16}
+                max={16}
+                value={tintShift}
+                onChange={(e) => setTintShift(Number(e.target.value))}
+                className="w-full accent-[var(--action-primary)] cursor-pointer"
+              />
+            </div>
+            <div>
+              <label className="block caption-4 text-[var(--text-primary)] mb-1 tabular-nums">
+                Gloss ({Math.round(gloss * 100)}%)
+              </label>
+              <input
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.02}
+                value={gloss}
+                onChange={(e) => setGloss(Number(e.target.value))}
+                className="w-full accent-[var(--action-primary)] cursor-pointer"
+              />
+            </div>
+            <div>
+              <label className="block caption-4 text-[var(--text-primary)] mb-1 tabular-nums">
+                Highlights ({highlight.toFixed(2)}×)
+              </label>
+              <input
+                type="range"
