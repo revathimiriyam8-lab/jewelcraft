@@ -667,3 +667,98 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               })}
             </div>
           </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="py-20 md:py-24 px-6 border-t border-[var(--border-subtle)] bg-[var(--surface-primary)] reveal-section">
+          <div className="max-w-[680px] mx-auto text-center">
+            <h2 className="heading-2 text-[var(--text-primary)]">
+              Begin your next heirloom study
+            </h2>
+            <p className="body-3 text-[var(--text-secondary)] mt-4">
+              Create a free studio workspace to save projects, build design variants, and export polished concept sheets.
+            </p>
+            <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
+              <Button variant="primary" size="lg" onClick={primaryCta}>
+                <span>{isAuthenticated ? 'Open studio' : 'Start designing'}</span>
+                <ArrowRight size={18} />
+              </Button>
+              {!isAuthenticated && (
+                <Button variant="secondary" size="lg" onClick={() => onOpenAuth('login')}>
+                  Sign in
+                </Button>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="py-10 px-6 border-t border-[var(--border-subtle)]">
+        <div className="max-w-[1200px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <p className="title-3 text-[var(--text-primary)]">JewelCraft</p>
+            <p className="caption-5 text-[var(--text-tertiary)] mt-1">
+              Shape Details. Create Heirlooms. Conceptual design studio, not an ecommerce store.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => setLegalModal('privacy')}
+              className="caption-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Privacy policy
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalModal('terms')}
+              className="caption-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Terms and limitations
+            </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+              className="inline-flex items-center gap-1.5 caption-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <Modal
+        open={legalModal === 'privacy'}
+        onClose={() => setLegalModal(null)}
+        title="Privacy policy"
+      >
+        <div className="space-y-4 body-6 text-[var(--text-secondary)]">
+          <p>
+            JewelCraft stores your account profile, projects, designs, variants, and specification sheets locally in structured JSON files on the application server. No external advertising trackers, third party databases, or AI providers receive your designs.
+          </p>
+          <p>
+            Account passwords are salted and hashed with scrypt before persistence. You can download a complete copy of your workspace data as JSON from Profile and Settings at any time.
+          </p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={legalModal === 'terms'}
+        onClose={() => setLegalModal(null)}
+        title="Terms and conceptual limitations"
+      >
+        <div className="space-y-4 body-6 text-[var(--text-secondary)]">
+          <p>
+            JewelCraft is provided strictly as a conceptual jewelry visualization and sketching environment. Gemstone colors, internal facet drawings, surface finishes, and approximate metal gram estimates are illustrative approximations and are not certified gemological or engineering outputs.
+          </p>
+          <p>
+            Always have a qualified jeweler or CAD specialist prepare final production meshes, verify ring sizing, confirm setting wall thicknesses, and validate stone seat tolerances before casting or fabrication.
+          </p>
+        </div>
+      </Modal>
+    </div>
+  );
+};
