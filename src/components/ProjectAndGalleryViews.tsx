@@ -438,3 +438,91 @@ export const DesignGalleryView: React.FC<DesignGalleryProps> = ({
   const [catFilter, setCatFilter] = useState<'all' | JewelryCategory>('all');
   const [sourceFilter, setSourceFilter] = useState<'all' | 'templates' | 'saved'>('all');
 
+  const combined = useMemo(() => {
+    const items: DesignRecord[] = [];
+    if (sourceFilter !== 'saved') items.push(...templates);
+    if (sourceFilter !== 'templates') items.push(...designs);
+    return items.filter((i) => catFilter === 'all' || i.category === catFilter);
+  }, [templates, designs, catFilter, sourceFilter]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="heading-4 text-[var(--text-primary)]">Design gallery</h1>
+        <p className="body-6 text-[var(--text-secondary)] mt-1">
+          Browse studio templates and saved personal concepts. Clone any template into your workspace to customize every detail.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex gap-1 p-1 rounded-lg bg-[var(--surface-secondary)]">
+          {(['all', 'templates', 'saved'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSourceFilter(s)}
+              className={`px-3 py-1.5 rounded-md caption-4 capitalize cursor-pointer ${
+                sourceFilter === s ? 'bg-[var(--surface-primary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-[var(--surface-secondary)]">
+          {(['all', 'ring', 'necklace', 'earring', 'bracelet', 'custom'] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCatFilter(c)}
+              className={`px-3 py-1.5 rounded-md caption-4 capitalize cursor-pointer ${
+                catFilter === c ? 'bg-[var(--surface-primary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {combined.map((item) => {
+          const metal = catalog.materials.find((m) => m.id === item.metalId);
+          return (
+            <article
+              key={`${item.isTemplate ? 'tpl' : 'des'}-${item.id}`}
+              className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] overflow-hidden flex flex-col"
+            >
+              <div className="aspect-[4/3] bg-[var(--canvas-board)] border-b border-[var(--border-subtle)]">
+                <DesignPreviewSvg
+                  design={item}
+                  materials={catalog.materials}
+                  finishes={catalog.finishes}
+                  gemstones={catalog.gemstones}
+                />
+              </div>
+              <div className="p-4 flex flex-col gap-3 flex-1 justify-between">
+                <div>
+                  <h2 className="title-2 text-[var(--text-primary)]">{item.name}</h2>
+                  <p className="caption-5 text-[var(--text-tertiary)] mt-0.5">
+                    {item.isTemplate ? 'Template' : 'Saved'} · {formatCategoryLabel(item.category)} · {metal?.name || 'Metal'}
+                  </p>
+                </div>
+                {item.isTemplate ? (
+                  <Button variant="secondary" size="sm" fullWidth onClick={() => onCloneTemplate(item)}>
+                    Clone to workspace
+                  </Button>
+                ) : (
+                  <Button variant="primary" size="sm" fullWidth onClick={() => onOpenDesign(item)}>
+                    Open in editor
+                  </Button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
