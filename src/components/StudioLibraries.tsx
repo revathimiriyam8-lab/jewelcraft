@@ -90,3 +90,95 @@ export const GemstoneLibraryView: React.FC<GemstoneLibraryProps> = ({
             {fam}
           </button>
         ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {filtered.map((gem) => {
+          const estCt = estimateCarats(gem, selectedCut, calcSizeMm);
+          return (
+            <article
+              key={gem.id}
+              className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-20 h-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--canvas-board)] flex items-center justify-center shrink-0">
+                  <svg viewBox="-36 -36 72 72" className="w-16 h-16" aria-hidden="true">
+                    <path
+                      d={getGemstonePath(selectedCut, 20, selectedCut === 'round' || selectedCut === 'princess' ? 20 : 26)}
+                      fill={gem.colorHex}
+                      stroke={gem.deepHex}
+                      strokeWidth="1.5"
+                      opacity={gem.opacity}
+                    />
+                    <path
+                      d={getGemstoneTablePath(selectedCut, 20, selectedCut === 'round' || selectedCut === 'princess' ? 20 : 26)}
+                      fill={gem.accentHex}
+                      opacity="0.52"
+                    />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <h2 className="title-2 text-[var(--text-primary)]">{gem.name}</h2>
+                  <p className="caption-5 text-[var(--text-tertiary)] mt-0.5 tabular-nums">
+                    {gem.family} · Mohs {gem.mohs} · IOR {gem.ior}
+                  </p>
+                  <p className="caption-2 text-[var(--text-secondary)] mt-2">{gem.description}</p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+                <span className="caption-4 text-[var(--text-secondary)] tabular-nums">
+                  Est. {estCt} ct ({calcSizeMm} mm)
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={!activeDesign}
+                  onClick={() => onApplyGemstone(gem.id, selectedCut)}
+                >
+                  Apply to design
+                </Button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+interface MaterialStudioProps {
+  catalog: CatalogBundle;
+  activeDesign: DesignRecord | null;
+  onApplyMaterial: (patch: Partial<DesignRecord>) => void;
+}
+
+export const MaterialStudioView: React.FC<MaterialStudioProps> = ({
+  catalog,
+  activeDesign,
+  onApplyMaterial,
+}) => {
+  const [metalId, setMetalId] = useState(activeDesign?.metalId || catalog.materials[0].id);
+  const [finishId, setFinishId] = useState(activeDesign?.finishId || catalog.finishes[0].id);
+  const [tintShift, setTintShift] = useState(activeDesign?.metalTintShift || 0);
+  const [gloss, setGloss] = useState(activeDesign?.glossOverride ?? 0.8);
+  const [highlight, setHighlight] = useState(activeDesign?.highlightIntensity ?? 1.05);
+
+  const metal = catalog.materials.find((m) => m.id === metalId) || catalog.materials[0];
+  const finish = catalog.finishes.find((f) => f.id === finishId) || catalog.finishes[0];
+  const baseHex = adjustHex(metal.hex, tintShift);
+  const hiHex = adjustHex(metal.highlightHex, tintShift);
+  const shHex = adjustHex(metal.shadowHex, tintShift);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="heading-4 text-[var(--text-primary)]">Material and finish studio</h1>
+        <p className="body-6 text-[var(--text-secondary)] mt-1">
+          Tune precious metal alloys, surface brushing, warmth shifts, and specular highlight intensity before applying to your active concept.
+        </p>
+      </div>
+
+      {/* Interactive Live Swatch Bench */}
+      <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-5">
