@@ -182,3 +182,95 @@ function buildFacetedStoneMesh(
 
   const shape = createStoneShape(cut, rx, ry);
   const crownGeo = new THREE.ExtrudeGeometry(shape, {
+    depth: sizeUnits * 0.16,
+    bevelEnabled: true,
+    bevelThickness: sizeUnits * 0.14,
+    bevelSize: sizeUnits * 0.11,
+    bevelSegments: 2,
+    curveSegments: 24,
+  });
+  crownGeo.center();
+  const crown = new THREE.Mesh(crownGeo, stoneMat);
+  crown.position.y = sizeUnits * 0.1;
+  crown.rotation.x = Math.PI / 2;
+  crown.castShadow = true;
+  g.add(crown);
+
+  // Pavilion cone underneath
+  const pavGeo = new THREE.ConeGeometry(rx * 0.92, sizeUnits * 0.46, cut === 'emerald' || cut === 'princess' ? 8 : 16);
+  const pav = new THREE.Mesh(pavGeo, stoneMat);
+  pav.rotation.x = Math.PI;
+  pav.position.y = -sizeUnits * 0.16;
+  pav.scale.set(1, 1, ry / rx);
+  g.add(pav);
+
+  return g;
+}
+
+function disposeGroup(group: THREE.Group): void {
+  group.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.geometry?.dispose();
+      if (Array.isArray(obj.material)) {
+        obj.material.forEach((m) => m.dispose());
+      } else {
+        obj.material?.dispose();
+      }
+    }
+  });
+}
+
+const CAMERA_PRESETS = {
+  hero: { pos: new THREE.Vector3(3.1, 2.35, 3.8), target: new THREE.Vector3(0, 0.72, 0) },
+  front: { pos: new THREE.Vector3(0, 1.1, 4.6), target: new THREE.Vector3(0, 0.78, 0) },
+  top: { pos: new THREE.Vector3(0.01, 4.8, 0.25), target: new THREE.Vector3(0, 0.7, 0) },
+  side: { pos: new THREE.Vector3(4.5, 1.0, 0.01), target: new THREE.Vector3(0, 0.78, 0) },
+} as const;
+
+export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3DViewerProps>(
+  ({ design, materials, finishes, gemstones, backdrop = 'ivory', heightClass = 'h-[480px]' }, ref) => {
+    const mountRef = useRef<HTMLDivElement | null>(null);
+    const [dockOpen, setDockOpen] = useState(true);
+    const [stageMode, setStageMode] = useState<'ivory' | 'espresso'>(backdrop);
+    const [contextLost, setContextLost] = useState(false);
+
+    const engineRef = useRef<{
+      scene: THREE.Scene;
+      camera: THREE.PerspectiveCamera;
+      renderer: THREE.WebGLRenderer;
+      controls: OrbitControls;
+      subjectGroup: THREE.Group;
+      isSoftwareGl: boolean;
+      maxAniso: number;
+      currentBump: THREE.CanvasTexture | null;
+      requestRender: () => void;
+      targetCamPos: THREE.Vector3 | null;
+      targetLookAt: THREE.Vector3 | null;
+    } | null>(null);
+
+    useImperativeHandle(ref, () => ({
+      capturePngDataUrl: () => {
+        const eng = engineRef.current;
+        if (!eng) return null;
+        eng.renderer.render(eng.scene, eng.camera);
+        return eng.renderer.domElement.toDataURL('image/png');
+      },
+    }));
+
+    // Mount WebGL scene once
+    useEffect(() => {
+      const container = mountRef.current;
+      if (!container) return;
+
+      const isSoftwareGl = detectSoftwareWebGL();
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance',
+        preserveDrawingBuffer: true,
+      });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = !isSoftwareGl;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
