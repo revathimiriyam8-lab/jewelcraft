@@ -272,3 +272,94 @@ export const ExportStudioView: React.FC<ExportStudioProps> = ({ design, catalog,
   const [feedback, setFeedback] = useState<string | null>(null);
   const viewer3dRef = useRef<Jewelry3DViewerHandle | null>(null);
 
+  if (!design) {
+    return (
+      <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-10 text-center">
+        <h1 className="heading-5 text-[var(--text-primary)]">Select a design to export</h1>
+        <p className="body-6 text-[var(--text-secondary)] mt-2">
+          Open a design in your studio workspace before exporting PNG, SVG, PDF, or JSON files.
+        </p>
+      </div>
+    );
+  }
+
+  const safeSlug = design.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jewelcraft-design';
+
+  const exportSvg = () => {
+    const svgStr = buildDesignSvgString(design, catalog.materials, catalog.finishes, catalog.gemstones, {
+      width: 1200,
+      height: 900,
+      backdrop,
+    });
+    triggerDownload(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), `${safeSlug}.svg`);
+    setFeedback(`Downloaded ${safeSlug}.svg vector file.`);
+  };
+
+  const exportPng = async () => {
+    setBusy('png');
+    try {
+      const svgStr = buildDesignSvgString(design, catalog.materials, catalog.finishes, catalog.gemstones, {
+        width: 800 * scale,
+        height: 600 * scale,
+        backdrop,
+      });
+      const canvas = await rasterizeSvgToCanvas(svgStr, 800 * scale, 600 * scale);
+      canvas.toBlob((blob) => {
+        if (blob) {
+          triggerDownload(blob, `${safeSlug}-${scale}x.png`);
+          setFeedback(`Downloaded ${safeSlug}-${scale}x.png (${800 * scale} × ${600 * scale} px).`);
+        }
+      }, 'image/png');
+    } catch (e) {
+      setFeedback(e instanceof Error ? e.message : 'PNG export failed.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const export3dPng = () => {
+    const url = viewer3dRef.current?.capturePngDataUrl();
+    if (!url) {
+      setFeedback('Three dimensional snapshot is unavailable in this browser.');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${safeSlug}-3d.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setFeedback(`Downloaded ${safeSlug}-3d.png snapshot.`);
+  };
+
+  const exportPdf = async () => {
+    setBusy('pdf');
+    try {
+      const svgStr = buildDesignSvgString(design, catalog.materials, catalog.finishes, catalog.gemstones, {
+        width: 1200,
+        height: 900,
+        backdrop: backdrop === 'transparent' ? 'ivory' : backdrop,
+      });
+      const canvas = await rasterizeSvgToCanvas(svgStr, 1200, 900);
+      const dataUrl = canvas.toDataURL('image/png');
+      const spec = computeSpecification(design, catalog.materials, catalog.finishes, catalog.gemstones);
+
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      doc.setFillColor(244, 239, 229);
+      doc.rect(0, 0, 595, 842, 'F');
+      doc.setTextColor(48, 39, 35);
+      doc.setFontSize(12);
+      doc.text('JewelCraft Specification Sheet', 48, 52);
+      doc.setFontSize(22);
+      doc.text(design.name, 48, 82);
+      doc.setFontSize(10);
+      doc.setTextColor(92, 79, 72);
+      doc.text(spec.dimensionsSummary, 48, 102);
+      doc.addImage(dataUrl, 'PNG', 48, 124, 499, 374);
+
+      doc.setTextColor(48, 39, 35);
+      doc.setFontSize(11);
+      doc.text(`Metal alloy: ${spec.metalName}`, 48, 534);
+      doc.text(`Surface finish: ${spec.finishName}`, 48, 554);
+      doc.text(`Approximate metal weight: ${spec.estimatedMetalGrams} g`, 48, 574);
+      doc.text(`Total simulated stones: ${spec.totalStoneCount} (${spec.estimatedTotalCarats} ct conceptual)`, 48, 594);
