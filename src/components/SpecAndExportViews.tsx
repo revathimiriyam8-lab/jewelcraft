@@ -454,3 +454,94 @@ export const ExportStudioView: React.FC<ExportStudioProps> = ({ design, catalog,
                   {b}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="title-4 text-[var(--text-primary)] mb-2">PNG resolution scale</p>
+            <div className="grid grid-cols-3 gap-2">
+              {([1, 2, 4] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setScale(s)}
+                  className={`py-2 px-3 rounded-lg caption-4 border cursor-pointer tabular-nums ${
+                    scale === s
+                      ? 'bg-[var(--action-primary)] text-[var(--text-inverted)] border-transparent'
+                      : 'bg-[var(--surface-canvas)] text-[var(--text-secondary)] border-[var(--border-primary)]'
+                  }`}
+                >
+                  {s}× ({800 * s}px)
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="atelier-divider" />
+
+          <div className="space-y-3">
+            <Button variant="primary" size="lg" fullWidth disabled={busy === 'png'} onClick={exportPng}>
+              <ImageIcon size={18} />
+              <span>{busy === 'png' ? 'Rendering PNG' : `Download PNG (${scale}×)`}</span>
+            </Button>
+            <Button variant="secondary" size="lg" fullWidth onClick={exportSvg}>
+              <FileSvg size={18} />
+              <span>Download SVG vector</span>
+            </Button>
+            <Button variant="secondary" size="lg" fullWidth disabled={busy === 'pdf'} onClick={exportPdf}>
+              <FilePdf size={18} />
+              <span>{busy === 'pdf' ? 'Building PDF' : 'Download PDF sheet'}</span>
+            </Button>
+            <Button variant="secondary" size="lg" fullWidth onClick={exportJson}>
+              <DownloadSimple size={18} />
+              <span>Download JSON data</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface ProfileSettingsProps {
+  user: UserPublic;
+  settings: StudioSettings;
+  catalog: CatalogBundle;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+  onUserUpdated: (u: UserPublic) => void;
+  onSettingsUpdated: (s: StudioSettings) => void;
+  onLogout: () => void;
+}
+
+export const ProfileSettingsView: React.FC<ProfileSettingsProps> = ({
+  user,
+  settings,
+  catalog,
+  theme,
+  onToggleTheme,
+  onUserUpdated,
+  onSettingsUpdated,
+  onLogout,
+}) => {
+  const [name, setName] = useState(user.name);
+  const [bio, setBio] = useState(user.bio);
+  const [unit, setUnit] = useState<'mm' | 'in'>(settings.preferredUnit);
+  const [defaultMetal, setDefaultMetal] = useState(user.defaultMetalId);
+  const [autosaveSec, setAutosaveSec] = useState(settings.autosaveSeconds);
+  const [showDims, setShowDims] = useState(settings.showDimensionsOverlay);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pwErr, setPwErr] = useState<string | null>(null);
+  const [currPw, setCurrPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg(null);
+    const [uRes, sRes] = await Promise.all([
+      api.updateProfile({ name, bio, preferredUnit: unit, defaultMetalId: defaultMetal, studioTheme: theme }),
+      api.saveSettings({
+        ...settings,
+        preferredUnit: unit,
+        autosaveSeconds: autosaveSec,
+        showDimensionsOverlay: showDims,
