@@ -549,3 +549,95 @@ export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3D
         band.receiveShadow = true;
         model.add(band);
 
+        // Optional shoulder accent stones
+        if (r.accentStones && r.accentCount > 0) {
+          const meleeMat = makeStoneMat(getStone('gem-diamond'));
+          const perSide = Math.min(5, Math.ceil(r.accentCount / 2));
+          for (let i = 1; i <= perSide; i++) {
+            const ang = Math.PI / 2 + 0.36 + i * 0.14;
+            for (const dir of [1, -1]) {
+              const a = dir === 1 ? ang : Math.PI - ang;
+              const m = new THREE.Mesh(new THREE.OctahedronGeometry(tube * 0.42, 1), meleeMat);
+              m.position.set(Math.cos(a) * (radius + tube * 0.8), Math.sin(a) * (radius + tube * 0.8), 0);
+              model.add(m);
+            }
+          }
+        }
+
+        // Gallery head + setting
+        const headY = radius + tube * 1.15;
+        const stoneSpec = getStone(r.stoneId);
+        const stoneSize = Math.max(0.38, r.stoneSizeMm * 0.078);
+
+        if (r.settingType === 'bezel') {
+          const bezel = new THREE.Mesh(
+            new THREE.CylinderGeometry(stoneSize * 0.56, stoneSize * 0.48, stoneSize * 0.34, 32),
+            metalMat
+          );
+          bezel.position.set(0, headY, 0);
+          model.add(bezel);
+        } else {
+          const basket = new THREE.Mesh(
+            new THREE.TorusGeometry(stoneSize * 0.38, 0.032, 12, 32),
+            metalMat
+          );
+          basket.rotation.x = Math.PI / 2;
+          basket.position.set(0, headY - stoneSize * 0.08, 0);
+          model.add(basket);
+
+          const pCount = r.prongCount || 4;
+          for (let i = 0; i < pCount; i++) {
+            const a = (i / pCount) * Math.PI * 2 + Math.PI / pCount;
+            const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.034, stoneSize * 0.58, 10), metalMat);
+            prong.position.set(
+              Math.cos(a) * stoneSize * 0.44,
+              headY + stoneSize * 0.08,
+              Math.sin(a) * stoneSize * 0.44
+            );
+            prong.rotation.z = -Math.cos(a) * 0.14;
+            prong.rotation.x = Math.sin(a) * 0.14;
+            model.add(prong);
+          }
+        }
+
+        if (r.settingType === 'halo') {
+          const haloMat = makeStoneMat(getStone('gem-diamond'));
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const hStone = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 1), haloMat);
+            hStone.position.set(Math.cos(a) * stoneSize * 0.68, headY + stoneSize * 0.1, Math.sin(a) * stoneSize * 0.68);
+            model.add(hStone);
+          }
+        }
+
+        const mainStone = buildFacetedStoneMesh(r.stoneCut, stoneSize, makeStoneMat(stoneSpec));
+        mainStone.position.set(0, headY + stoneSize * 0.16, 0);
+        model.add(mainStone);
+
+        // Ground bottom-center flush above studio shadow plane
+        model.position.y = radius + tube + 0.06;
+        model.rotation.y = 0.25;
+      } else if (design.category === 'necklace') {
+        const n = design.params.necklace;
+        const chainCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.35, 1.85, -0.15),
+          new THREE.Vector3(-0.95, 0.85, 0.1),
+          new THREE.Vector3(0, 0.52, 0.22),
+          new THREE.Vector3(0.95, 0.85, 0.1),
+          new THREE.Vector3(1.35, 1.85, -0.15),
+        ]);
+        const chainGeo = new THREE.TubeGeometry(chainCurve, 64, Math.max(0.025, n.chainThicknessMm * 0.02), 14, false);
+        const chain = new THREE.Mesh(chainGeo, metalMat);
+        chain.castShadow = true;
+        model.add(chain);
+
+        const bail = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 12, 24), metalMat);
+        bail.position.set(0, 0.5, 0.23);
+        model.add(bail);
+
+        const frame = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.06, 16, 48), metalMat);
+        frame.position.set(0, 0.08, 0.26);
+        frame.scale.set(1, 1, 0.7);
+        model.add(frame);
+
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 40), metalMat);
