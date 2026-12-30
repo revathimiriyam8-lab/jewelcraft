@@ -104,3 +104,109 @@ export default function App() {
 
   const showToast = useCallback((text: string, kind: 'success' | 'error' = 'success') => {
     setToast({ text, kind });
+    window.setTimeout(() => {
+      setToast((curr) => (curr?.text === text ? null : curr));
+    }, 3800);
+  }, []);
+
+  // Apply .dark class to <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [theme]);
+
+  const loadWorkspaceData = useCallback(async () => {
+    const [pRes, dRes, sRes] = await Promise.all([
+      api.getProjects(),
+      api.getDesigns(),
+      api.getSpecifications(),
+    ]);
+    setProjects(pRes.projects);
+    setDesigns(dRes.designs);
+    setSavedSpecs(sRes.specifications);
+    if (dRes.designs.length > 0) {
+      setActiveDesignId((curr) => curr || dRes.designs[0].id);
+    }
+  }, []);
+
+  // Initial boot: catalog, templates, optional existing session, and 404 path check
+  useEffect(() => {
+    const pathname = window.location.pathname;
+    if (pathname !== '/' && pathname !== '/studio' && !pathname.startsWith('/studio/')) {
+      setNotFound(true);
+    }
+
+    (async () => {
+      try {
+        const [catRes, tplRes] = await Promise.all([api.getCatalog(), api.getTemplates()]);
+        setCatalog(catRes);
+        if (tplRes.templates.length > 0) setTemplates(tplRes.templates);
+      } catch {
+        // Fallback to bundled catalog if request fails transiently
+      }
+
+      try {
+        const meRes = await api.me();
+        setUser(meRes.user);
+        setSettings(meRes.settings);
+        setTheme(meRes.user.studioTheme || 'light');
+        await loadWorkspaceData();
+        if (window.location.pathname.startsWith('/studio')) {
+          setInStudio(true);
+        }
+      } catch {
+        // Visitor not yet signed in
+      } finally {
+        setBooting(false);
+      }
+    })();
+  }, [loadWorkspaceData]);
+
+  const activeDesign = designs.find((d) => d.id === activeDesignId) || designs[0] || null;
+
+  const persistDesign = useCallback(
+    async (updated: DesignRecord) => {
+      setSaveState('saving');
+      try {
+        const res = await api.updateDesign(updated.id, updated);
+        setDesigns((prev) => prev.map((d) => (d.id === res.design.id ? res.design : d)));
+        setSaveState('saved');
+      } catch {
+        setSaveState('error');
+      }
+    },
+    []
+  );
+
+  const handleUpdateDesign = useCallback(
+    async (updated: DesignRecord, immediateSave = false) => {
+      setDesigns((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      if (autosaveTimer.current) {
+        window.clearTimeout(autosaveTimer.current);
+        autosaveTimer.current = null;
+      }
+      if (immediateSave) {
+        await persistDesign(updated);
+      } else {
+        setSaveState('dirty');
+        autosaveTimer.current = window.setTimeout(() => {
+          void persistDesign(updated);
+        }, Math.max(1200, (settings.autosaveSeconds || 4) * 350));
+      }
+    },
+    [persistDesign, settings.autosaveSeconds]
+  );
+
+  const handleCreateDesign = async (category: JewelryCategory, projectId?: string | null) => {
+    try {
+      const targetProject = projectId ?? projects[0]?.id ?? null;
+      const res = await api.createDesign({
+        name: `New ${category} concept`,
+        category,
+        projectId: targetProject,
+        metalId: user?.defaultMetalId || 'metal-18k-yellow',
+        finishId: user?.defaultFinishId || 'finish-high-polish',
+        params: defaultDesignParams(),
+        components: [],
+      });
