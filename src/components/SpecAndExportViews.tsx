@@ -545,3 +545,94 @@ export const ProfileSettingsView: React.FC<ProfileSettingsProps> = ({
         preferredUnit: unit,
         autosaveSeconds: autosaveSec,
         showDimensionsOverlay: showDims,
+      }),
+    ]);
+    onUserUpdated(uRes.user);
+    onSettingsUpdated(sRes.settings);
+    setMsg('Profile and workspace preferences saved.');
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwErr(null);
+    setMsg(null);
+    if (newPw.length < 8) {
+      setPwErr('New password must be at least 8 characters long.');
+      return;
+    }
+    try {
+      await api.changePassword({ currentPassword: currPw, newPassword: newPw });
+      setCurrPw('');
+      setNewPw('');
+      setMsg('Password updated.');
+    } catch (err) {
+      setPwErr(err instanceof Error ? err.message : 'Unable to update password.');
+    }
+  };
+
+  const handleBackup = async () => {
+    const data = await api.downloadBackup();
+    triggerDownload(
+      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+      'jewelcraft-workspace-backup.json'
+    );
+    setMsg('Full workspace JSON backup downloaded.');
+  };
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <div>
+        <h1 className="heading-4 text-[var(--text-primary)]">Profile and settings</h1>
+        <p className="body-6 text-[var(--text-secondary)] mt-1">
+          Manage your studio profile, measurement units, appearance mode, and local JSON backups.
+        </p>
+      </div>
+
+      {msg && (
+        <div className="p-3 rounded-lg bg-[var(--surface-success-subtle)] border border-[var(--border-success)] caption-2 text-[var(--text-success)]">
+          {msg}
+        </div>
+      )}
+
+      <form onSubmit={saveProfile} className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Display name</label>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+            />
+          </div>
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Email address</label>
+            <input
+              disabled
+              value={user.email}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] body-6 text-[var(--text-tertiary)]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block title-4 text-[var(--text-primary)] mb-1">Studio bio</label>
+          <textarea
+            rows={2}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)] resize-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Preferred unit</label>
+            <select
+              value={unit}
+              onChange={(e) => setUnit(e.target.value as 'mm' | 'in')}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+            >
+              <option value="mm">Millimeters (mm)</option>
+              <option value="in">Inches (in)</option>
+            </select>
+          </div>
