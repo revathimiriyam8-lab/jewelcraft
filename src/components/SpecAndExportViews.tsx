@@ -636,3 +636,94 @@ export const ProfileSettingsView: React.FC<ProfileSettingsProps> = ({
               <option value="in">Inches (in)</option>
             </select>
           </div>
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Default metal</label>
+            <select
+              value={defaultMetal}
+              onChange={(e) => setDefaultMetal(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+            >
+              {catalog.materials.map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Autosave interval</label>
+            <input
+              type="number"
+              min={2}
+              max={30}
+              value={autosaveSec}
+              onChange={(e) => setAutosaveSec(Number(e.target.value))}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)] tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div className="flex items-center gap-3">
+            <label className="inline-flex items-center gap-2 caption-4 text-[var(--text-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showDims}
+                onChange={(e) => setShowDims(e.target.checked)}
+                className="w-4 h-4 accent-[var(--action-primary)]"
+              />
+              Show dimension strip in canvas
+            </label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" onClick={onToggleTheme}>
+              {theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            </Button>
+            <Button type="submit" variant="primary">Save preferences</Button>
+          </div>
+        </div>
+      </form>
+
+      <form onSubmit={handlePasswordChange} className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 space-y-4">
+        <h2 className="title-2 text-[var(--text-primary)]">Change password</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input
+            type="password"
+            placeholder="Current password"
+            value={currPw}
+            onChange={(e) => setCurrPw(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+            required
+          />
+          <input
+            type="password"
+            placeholder="New password (8+ characters)"
+            value={newPw}
+            onChange={(e) => setNewPw(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+            required
+          />
+        </div>
+        {pwErr && <p className="caption-2 text-[var(--text-error)]">{pwErr}</p>}
+        <Button type="submit" variant="secondary">Update password</Button>
+      </form>
+
+      <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="title-2 text-[var(--text-primary)]">Workspace backup and session</h2>
+          <p className="caption-2 text-[var(--text-secondary)] mt-0.5">
+            Download all your saved projects, designs, and specs in one JSON file.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={handleBackup}>
+            <DownloadSimple size={16} />
+            <span>Download backup</span>
+          </Button>
+          <Button variant="error" onClick={onLogout}>
+            <SignOut size={16} />
+            <span>Sign out</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
