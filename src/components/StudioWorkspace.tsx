@@ -1199,3 +1199,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                     min={2}
                     max={18}
                     step={0.5}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, bracelet: { ...c.params.bracelet, widthMm: v } } }))}
+                  />
+                  <SelectField
+                    label="Clasp type"
+                    value={design.params.bracelet.claspType}
+                    options={CLASP_TYPES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, bracelet: { ...c.params.bracelet, claspType: v as ClaspType } } }))}
+                  />
+                  <SelectField
+                    label="Stone"
+                    value={design.params.bracelet.stoneId}
+                    options={catalog.gemstones.map((g) => ({ value: g.id, label: g.name }))}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, bracelet: { ...c.params.bracelet, stoneId: v } } }))}
+                  />
+                  <RangeField
+                    label="Stone size"
+                    value={design.params.bracelet.stoneSizeMm}
+                    min={2}
+                    max={10}
+                    step={0.2}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, bracelet: { ...c.params.bracelet, stoneSizeMm: v } } }))}
+                  />
+                </>
+              )}
+
+              {selectedComp && (
+                <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+                  <p className="title-4 text-[var(--text-primary)]">Selected element</p>
+                  <RangeField
+                    label="Width"
+                    value={selectedComp.width}
+                    min={3}
+                    max={96}
+                    step={1}
+                    suffix=" mm"
+                    onChange={(v) => updateSelectedComp({ width: v })}
+                  />
+                  <RangeField
+                    label="Height"
+                    value={selectedComp.height}
+                    min={3}
+                    max={96}
+                    step={1}
+                    suffix=" mm"
+                    onChange={(v) => updateSelectedComp({ height: v })}
+                  />
+                  <RangeField
+                    label="Rotation"
+                    value={selectedComp.rotation}
+                    min={-180}
+                    max={180}
+                    step={5}
+                    suffix="°"
+                    onChange={(v) => updateSelectedComp({ rotation: v })}
+                  />
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-[var(--border-subtle)]">
+                <label htmlFor="design-notes" className="block caption-4 text-[var(--text-primary)] mb-1">
+                  Atelier notes
+                </label>
+                <textarea
+                  id="design-notes"
+                  rows={3}
+                  value={design.notes}
+                  onChange={(e) => onUpdateDesign({ ...design, notes: e.target.value })}
+                  placeholder="Proportions, inspiration, or bench review questions..."
+                  className="w-full p-2.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] caption-2 text-[var(--text-primary)] resize-none"
+                />
+              </div>
+            </div>
+          )}
+
+          {rightTab === 'finish' && (
+            <div className="space-y-4">
+              <div>
+                <p className="caption-4 text-[var(--text-primary)] mb-2">Metal alloy</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {catalog.materials.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      title={m.name}
+                      onClick={() => commitChange((c) => ({ ...c, metalId: m.id }), true)}
+                      className={`h-9 rounded-lg border cursor-pointer ${
+                        design.metalId === m.id ? 'border-[var(--text-primary)] ring-1 ring-[var(--border-accent)]' : 'border-[var(--border-subtle)]'
+                      }`}
+                      style={{ backgroundColor: m.hex }}
+                    />
+                  ))}
+                </div>
+                <p className="caption-5 text-[var(--text-tertiary)] mt-1.5">{metal.name}</p>
+              </div>
+
+              <SelectField
+                label="Surface finish"
+                value={design.finishId}
+                options={catalog.finishes.map((f) => ({ value: f.id, label: f.name }))}
+                onChange={(v) => commitChange((c) => ({ ...c, finishId: v }), true)}
+              />
+
+              <RangeField
+                label="Warmth tint shift"
+                value={design.metalTintShift}
+                min={-16}
+                max={16}
+                step={1}
+                suffix=""
+                onChange={(v) => commitChange((c) => ({ ...c, metalTintShift: v }))}
+              />
+              <RangeField
+                label="Surface gloss"
+                value={Math.round(design.glossOverride * 100)}
+                min={10}
+                max={100}
+                step={2}
+                suffix="%"
+                onChange={(v) => commitChange((c) => ({ ...c, glossOverride: v / 100 }))}
+              />
+              <RangeField
+                label="Highlight intensity"
+                value={Number(design.highlightIntensity.toFixed(2))}
+                min={0.5}
+                max={1.5}
+                step={0.05}
+                suffix="×"
+                onChange={(v) => commitChange((c) => ({ ...c, highlightIntensity: v }))}
+              />
+
+              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between">
+                <label htmlFor="snap-grid-chk" className="caption-4 text-[var(--text-primary)]">
+                  Snap components to grid
+                </label>
+                <input
+                  id="snap-grid-chk"
+                  type="checkbox"
+                  checked={snapToGrid}
+                  onChange={(e) => setSnapToGrid(e.target.checked)}
+                  className="w-4 h-4 accent-[var(--action-primary)] cursor-pointer"
+                />
+              </div>
+            </div>
+          )}
+
+          {rightTab === 'layers' && (
+            <div className="space-y-2 max-h-[480px] overflow-y-auto">
+              {design.components.length === 0 ? (
