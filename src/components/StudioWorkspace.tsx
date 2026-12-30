@@ -1049,3 +1049,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                       id="ring-engraving"
                       type="text"
                       maxLength={32}
+                      value={design.params.ring.engraving}
+                      onChange={(e) =>
+                        commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, engraving: e.target.value } } }))
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] caption-2 text-[var(--text-primary)]"
+                    />
+                  </div>
+                </>
+              )}
+
+              {design.category === 'necklace' && (
+                <>
+                  <SelectField
+                    label="Chain style"
+                    value={design.params.necklace.chainStyle}
+                    options={CHAIN_STYLES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, chainStyle: v as ChainStyle } } }))}
+                  />
+                  <RangeField
+                    label="Chain length"
+                    value={design.params.necklace.chainLengthIn}
+                    min={14}
+                    max={30}
+                    step={1}
+                    suffix=" in"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, chainLengthIn: v } } }))}
+                  />
+                  <RangeField
+                    label="Chain thickness"
+                    value={design.params.necklace.chainThicknessMm}
+                    min={1}
+                    max={5}
+                    step={0.1}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, chainThicknessMm: v } } }))}
+                  />
+                  <SelectField
+                    label="Clasp type"
+                    value={design.params.necklace.claspType}
+                    options={CLASP_TYPES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, claspType: v as ClaspType } } }))}
+                  />
+                  <SelectField
+                    label="Pendant stone"
+                    value={design.params.necklace.pendantStoneId}
+                    options={catalog.gemstones.map((g) => ({ value: g.id, label: g.name }))}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, pendantStoneId: v } } }))}
+                  />
+                  <SelectField
+                    label="Pendant cut"
+                    value={design.params.necklace.pendantCut}
+                    options={CUTS}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, pendantCut: v as GemstoneCut } } }))}
+                  />
+                  <RangeField
+                    label="Pendant stone size"
+                    value={design.params.necklace.pendantSizeMm}
+                    min={4}
+                    max={18}
+                    step={0.5}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, necklace: { ...c.params.necklace, pendantSizeMm: v } } }))}
+                  />
+                </>
+              )}
+
+              {design.category === 'earring' && (
+                <>
+                  <SelectField
+                    label="Earring style"
+                    value={design.params.earring.style}
+                    options={EARRING_STYLES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, style: v as EarringStyle } } }))}
+                  />
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="mirror-chk" className="caption-4 text-[var(--text-primary)]">
+                      Mirror pair preview
+                    </label>
+                    <input
+                      id="mirror-chk"
+                      type="checkbox"
+                      checked={design.params.earring.mirrorPair}
+                      onChange={(e) =>
+                        commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, mirrorPair: e.target.checked } } }))
+                      }
+                      className="w-4 h-4 accent-[var(--action-primary)] cursor-pointer"
+                    />
+                  </div>
+                  <RangeField
+                    label="Drop length"
+                    value={design.params.earring.dropLengthMm}
+                    min={10}
+                    max={60}
+                    step={1}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, dropLengthMm: v } } }))}
+                  />
+                  <RangeField
+                    label="Hoop diameter"
+                    value={design.params.earring.hoopDiameterMm}
+                    min={8}
+                    max={40}
+                    step={1}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, hoopDiameterMm: v } } }))}
+                  />
+                  <SelectField
+                    label="Stone"
+                    value={design.params.earring.stoneId}
+                    options={catalog.gemstones.map((g) => ({ value: g.id, label: g.name }))}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, stoneId: v } } }))}
+                  />
+                  <SelectField
+                    label="Stone cut"
+                    value={design.params.earring.stoneCut}
+                    options={CUTS}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, stoneCut: v as GemstoneCut } } }))}
+                  />
+                  <SelectField
+                    label="Backing"
+                    value={design.params.earring.backingType}
+                    options={CLASP_TYPES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, earring: { ...c.params.earring, backingType: v as ClaspType } } }))}
+                  />
+                </>
+              )}
+
+              {design.category === 'bracelet' && (
+                <>
+                  <SelectField
+                    label="Bracelet style"
+                    value={design.params.bracelet.style}
+                    options={BRACELET_STYLES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, bracelet: { ...c.params.bracelet, style: v as BraceletStyle } } }))}
+                  />
+                  <RangeField
+                    label="Wrist circumference"
+                    value={design.params.bracelet.wristCircumferenceMm}
+                    min={140}
+                    max={210}
+                    step={1}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, bracelet: { ...c.params.bracelet, wristCircumferenceMm: v } } }))}
+                  />
+                  <RangeField
+                    label="Width"
+                    value={design.params.bracelet.widthMm}
+                    min={2}
+                    max={18}
+                    step={0.5}
