@@ -527,3 +527,109 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
+            aria-label="Open studio navigation"
+            className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+          >
+            <List size={22} />
+          </button>
+          <span className="title-3 text-[var(--text-primary)]">JewelCraft</span>
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            aria-label="Toggle theme"
+            className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+          >
+            {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+          </button>
+        </header>
+
+        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+          {toast && (
+            <div
+              role="status"
+              className={[
+                'no-print mb-4 px-4 py-3 rounded-xl border caption-2 flex items-center justify-between gap-3',
+                toast.kind === 'error'
+                  ? 'bg-[var(--surface-error-subtle)] border-[var(--border-error)] text-[var(--text-error)]'
+                  : 'bg-[var(--surface-success-subtle)] border-[var(--border-success)] text-[var(--text-success)]',
+              ].join(' ')}
+            >
+              <span>{toast.text}</span>
+              <button
+                type="button"
+                onClick={() => setToast(null)}
+                aria-label="Dismiss message"
+                className="cursor-pointer opacity-75 hover:opacity-100"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          )}
+
+          {studioView === 'dashboard' && (
+            <DashboardView
+              userName={user.name}
+              projects={projects}
+              designs={designs}
+              templates={templates}
+              catalog={catalog}
+              onOpenDesign={(d) => {
+                setActiveDesignId(d.id);
+                setStudioView('workspace');
+              }}
+              onCreateDesign={handleCreateDesign}
+              onCloneTemplate={handleCloneTemplate}
+              onNavigate={(v) => setStudioView(v)}
+            />
+          )}
+
+          {studioView === 'workspace' && activeDesign && (
+            <StudioWorkspace
+              design={activeDesign}
+              catalog={catalog}
+              settings={settings}
+              saveState={saveState}
+              onUpdateDesign={handleUpdateDesign}
+              onDuplicateDesign={handleDuplicateDesign}
+              onOpenSpecs={() => setStudioView('specs')}
+              onOpenExport={() => setStudioView('export')}
+              onImportJson={handleImportJson}
+            />
+          )}
+
+          {studioView === 'workspace' && !activeDesign && (
+            <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-10 text-center space-y-4">
+              <h1 className="heading-5 text-[var(--text-primary)]">Start your first jewelry study</h1>
+              <p className="body-6 text-[var(--text-secondary)]">
+                Choose a category to launch the interactive 2D canvas and three dimensional studio preview.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {(['ring', 'necklace', 'earring', 'bracelet'] as JewelryCategory[]).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => handleCreateDesign(c)}
+                    className="px-4 py-2 rounded-lg bg-[var(--action-primary)] text-[var(--text-inverted)] button-sm capitalize cursor-pointer"
+                  >
+                    New {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {studioView === 'projects' && (
+            <ProjectLibraryView
+              projects={projects}
+              designs={designs}
+              onCreateProject={async (payload) => {
+                const res = await api.createProject(payload);
+                setProjects((p) => [res.project, ...p]);
+                showToast(`Created project ${res.project.name}.`);
+              }}
+              onUpdateProject={async (id, patch) => {
+                const res = await api.updateProject(id, patch);
+                setProjects((p) => p.map((x) => (x.id === id ? res.project : x)));
+                showToast('Project updated.');
+              }}
+              onDuplicateProject={async (id) => {
