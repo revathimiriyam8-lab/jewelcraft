@@ -189,3 +189,99 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   // Scroll reveal observer for below-the-fold sections
+  useEffect(() => {
+    const sections = document.querySelectorAll('.reveal-section');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const primaryCta = () => {
+    if (isAuthenticated) onEnterStudio();
+    else onOpenAuth('register');
+  };
+
+  const selectedMetal = catalog.materials.find((m) => m.id === previewMetalId) || catalog.materials[0];
+  const selectedStone = catalog.gemstones.find((g) => g.id === previewStoneId) || catalog.gemstones[0];
+
+  return (
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)] overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--action-primary)] focus:text-[var(--text-inverted)] button-sm"
+      >
+        Skip to content
+      </a>
+
+      {/* Compact Floating 3-Zone Top Bar */}
+      <div className="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
+        <header
+          className="pointer-events-auto flex items-center justify-between gap-8 px-4 py-2 rounded-xl border border-[var(--border-primary)] max-w-[960px] w-full backdrop-blur-md"
+          style={{ backgroundColor: 'var(--nav-backdrop)' }}
+        >
+          <a
+            href="#top"
+            className="title-2 font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0"
+          >
+            JewelCraft
+          </a>
+
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+            <a href="#preview" className="title-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-300 whitespace-nowrap shrink-0">
+              Preview
+            </a>
+            <a href="#capabilities" className="title-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-300 whitespace-nowrap shrink-0">
+              Modules
+            </a>
+            <a href="#workflow" className="title-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-300 whitespace-nowrap shrink-0">
+              Workflow
+            </a>
+            <a href="#faq" className="title-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-300 whitespace-nowrap shrink-0">
+              FAQ
+            </a>
+          </nav>
+
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <Button variant="primary" size="sm" onClick={primaryCta}>
+              {isAuthenticated ? 'Open studio' : 'Start designing'}
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="md:hidden w-11 h-11 rounded-lg flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--surface-primary-hover)] transition-transform duration-300 ease-atelier cursor-pointer"
+          >
+            <span className={`inline-flex transition-transform duration-500 ease-atelier ${menuOpen ? 'rotate-90' : 'rotate-0'}`}>
+              {menuOpen ? <X size={22} /> : <List size={22} />}
+            </span>
+          </button>
+        </header>
+      </div>
+
+      {/* Full-Height Mobile Menu */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-30 md:hidden backdrop-blur-xl flex flex-col justify-between pt-24 pb-8 px-6"
+          style={{ backgroundColor: 'var(--nav-backdrop)' }}
+        >
+          <nav className="flex flex-col gap-6">
+            {[
+              { label: 'Preview', href: '#preview' },
+              { label: 'Modules', href: '#capabilities' },
+              { label: 'Workflow', href: '#workflow' },
+              { label: 'FAQ', href: '#faq' },
+            ].map((item, idx) => (
+              <a
