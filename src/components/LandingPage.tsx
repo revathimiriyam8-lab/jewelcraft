@@ -285,3 +285,98 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               { label: 'FAQ', href: '#faq' },
             ].map((item, idx) => (
               <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="heading-4 text-[var(--text-primary)] transition-all duration-500 ease-atelier"
+                style={{ transitionDelay: `${Math.min(idx * 60, 240)}ms` }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-3">
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              onClick={() => {
+                setMenuOpen(false);
+                primaryCta();
+              }}
+            >
+              {isAuthenticated ? 'Open studio' : 'Start designing'}
+            </Button>
+            {!isAuthenticated && (
+              <Button
+                variant="secondary"
+                size="lg"
+                fullWidth
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAuth('login');
+                }}
+              >
+                Sign in
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <main id="main-content">
+        {/* Section 1: Hero */}
+        <section id="top" className="pt-28 md:pt-36 pb-16 px-6">
+          <div className="max-w-[1200px] mx-auto">
+            <div className="max-w-[680px]">
+              <h1 className="heading-1 hero-text-gradient pb-2">
+                Shape details
+                <br />
+                Create heirlooms
+              </h1>
+              <p className="body-3 text-[var(--text-secondary)] mt-6 max-w-[580px]">
+                A quiet digital atelier for designing rings, necklaces, earrings, and bracelets. Configure settings, stones, metals, and dimensions inside one workspace, inspect in three dimensions, and export clean specification sheets.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 mt-8">
+                <Button variant="primary" size="lg" onClick={primaryCta}>
+                  <span>{isAuthenticated ? 'Open studio' : 'Start designing'}</span>
+                  <ArrowRight size={18} />
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 mt-6 caption-2 text-[var(--text-tertiary)] tabular-nums">
+                <span>12 gemstone presets</span>
+                <span aria-hidden="true">·</span>
+                <span>8 metal alloys</span>
+                <span aria-hidden="true">·</span>
+                <span>6 curated templates</span>
+                <span aria-hidden="true">·</span>
+                <span>PNG, SVG, and PDF export</span>
+              </div>
+            </div>
+
+            {/* Interactive Editor Preview */}
+            <div
+              id="preview"
+              className="mt-12 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-4 md:p-6"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-8 rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[var(--canvas-board)] flex flex-col">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--surface-primary)]">
+                    <div className="flex items-center gap-1 overflow-x-auto">
+                      {(['ring', 'necklace', 'earring', 'bracelet'] as JewelryCategory[]).map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setPreviewCategory(cat)}
+                          className={[
+                            'px-3 py-1.5 rounded-md button-xsm capitalize transition-colors duration-300 cursor-pointer whitespace-nowrap',
+                            previewCategory === cat
+                              ? 'bg-[var(--action-primary)] text-[var(--text-inverted)]'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)]',
+                          ].join(' ')}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="caption-5 text-[var(--text-tertiary)] hidden sm:inline whitespace-nowrap tabular-nums">
