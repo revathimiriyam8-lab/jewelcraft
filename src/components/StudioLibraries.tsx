@@ -366,3 +366,95 @@ export const MaterialStudioView: React.FC<MaterialStudioProps> = ({
                       });
                     }
                   }}
+                >
+                  Apply preset
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface SettingDesignerProps {
+  activeDesign: DesignRecord | null;
+  onApplySetting: (settingType: SettingType, prongCount: 4 | 6 | 8) => void;
+}
+
+const SETTING_GUIDE: Array<{
+  type: SettingType;
+  title: string;
+  security: string;
+  light: string;
+  summary: string;
+}> = [
+  {
+    type: 'prong',
+    title: 'Prong setting',
+    security: 'Moderate',
+    light: 'Maximum side light',
+    summary: 'Slender metal claws elevate the gemstone above the band gallery for open brilliance.',
+  },
+  {
+    type: 'bezel',
+    title: 'Full bezel collar',
+    security: 'High protection',
+    light: 'Top window entry',
+    summary: 'Continuous metal rim wraps the stone girdle smoothly, resisting snags in daily wear.',
+  },
+  {
+    type: 'halo',
+    title: 'Scalloped halo',
+    security: 'High protection',
+    light: 'Framed shimmer',
+    summary: 'A perimeter ring of accent melee frames the centerpiece to heighten silhouette presence.',
+  },
+  {
+    type: 'pave',
+    title: 'Micro pave row',
+    security: 'Moderate',
+    light: 'Continuous surface gleam',
+    summary: 'Closely set accent stones held by tiny raised beads along shoulders or gallery edges.',
+  },
+  {
+    type: 'channel',
+    title: 'Channel groove',
+    security: 'High protection',
+    light: 'Linear overhead light',
+    summary: 'Stones sit flush between parallel metal rails with zero exposed outer prongs.',
+  },
+  {
+    type: 'tension',
+    title: 'Tension suspension',
+    security: 'Moderate',
+    light: 'Unobstructed profile',
+    summary: 'Architectural opposing shank tips hold the stone visually suspended between rails.',
+  },
+];
+
+export const SettingDesignerView: React.FC<SettingDesignerProps> = ({
+  activeDesign,
+  onApplySetting,
+}) => {
+  const [prongCount, setProngCount] = useState<4 | 6 | 8>(
+    activeDesign?.params.ring.prongCount || 4
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Setting designer</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Compare top and profile stone seating concepts and apply your preferred architecture to the active design.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 p-1 rounded-lg bg-[var(--surface-secondary)]">
+          <span className="caption-4 text-[var(--text-tertiary)] pl-2">Prongs:</span>
+          {([4, 6, 8] as const).map((cnt) => (
+            <button
+              key={cnt}
+              type="button"
+              onClick={() => setProngCount(cnt)}
