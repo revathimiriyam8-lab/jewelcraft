@@ -571,3 +571,99 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       key={m.id}
                       className="w-6 h-6 rounded-full border border-[var(--border-primary)]"
                       style={{ backgroundColor: m.hex }}
+                      title={m.name}
+                    />
+                  ))}
+                </div>
+              </article>
+
+              <article className="md:col-span-7 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 md:p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <p className="caption-4 text-[var(--text-accent)] mb-2">04. Specifications and exports</p>
+                  <h3 className="heading-5 text-[var(--text-primary)]">
+                    Structured design summaries ready for review
+                  </h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-3 max-w-[540px]">
+                    Generate conceptual dimension sheets listing approximate metal weight, stone counts, cuts, setting notes, and explicit visualization disclaimers. Export PNG, standalone SVG, downloadable PDF sheets, or JSON archives.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-x-6 gap-y-2 caption-2 text-[var(--text-tertiary)] pt-4 border-t border-[var(--border-subtle)]">
+                  <span>Up to 4x PNG export</span>
+                  <span>Clean SVG markup</span>
+                  <span>Downloadable PDF sheet</span>
+                  <span>Full JSON import and backup</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* Workflow Section */}
+        <section id="workflow" className="py-20 md:py-24 px-6 border-t border-[var(--border-subtle)] reveal-section">
+          <div className="max-w-[1200px] mx-auto">
+            <h2 className="heading-3 text-[var(--text-primary)] max-w-[540px] mb-12">
+              From rough silhouette to shareable study
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[
+                {
+                  step: '01. Sketch proportions',
+                  body: 'Start from a curated ring, necklace, earring, or bracelet template or compose freely using reusable shanks, halos, bezels, clasps, and motifs.',
+                },
+                {
+                  step: '02. Pair metals and stones',
+                  body: 'Compare yellow gold, champagne gold, rose gold, platinum, and oxidized silver alongside 12 gemstone cuts and brushed, matte, or hammered finishes.',
+                },
+                {
+                  step: '03. Export specifications',
+                  body: 'Inspect the composition in three dimensions, generate a structured specification sheet with conceptual disclaimers, and export PNG, SVG, or PDF.',
+                },
+              ].map((item) => (
+                <div key={item.step} className="space-y-3">
+                  <div className="atelier-divider mb-6" />
+                  <h3 className="title-1 text-[var(--text-primary)]">{item.step}</h3>
+                  <p className="body-6 text-[var(--text-secondary)]">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section id="faq" className="py-20 md:py-24 px-6 border-t border-[var(--border-subtle)] reveal-section">
+          <div className="max-w-[820px] mx-auto">
+            <h2 className="heading-3 text-[var(--text-primary)] mb-10">
+              Frequently asked questions
+            </h2>
+            <div className="space-y-2">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className="rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer hover:bg-[var(--surface-primary-hover)] transition-colors duration-300"
+                    >
+                      <span className="title-3 text-[var(--text-primary)]">{item.q}</span>
+                      <CaretDown
+                        size={18}
+                        className={`shrink-0 text-[var(--text-secondary)] transition-transform duration-300 ease-atelier ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5 pt-1">
+                        <p className="body-6 text-[var(--text-secondary)]">{item.a}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
