@@ -78,3 +78,82 @@ export const DesignPreviewSvg: React.FC<DesignPreviewSvgProps> = ({
           <g transform="translate(200, 162)">
             <ellipse
               cx="0"
+              cy={innerR * 0.2}
+              rx={innerR + bandW * 0.4}
+              ry={innerR * 0.85}
+              fill="none"
+              stroke={`url(#${gradId})`}
+              strokeWidth={bandW}
+            />
+            <ellipse
+              cx="0"
+              cy={innerR * 0.2}
+              rx={innerR - bandW * 0.08}
+              ry={innerR * 0.85 - bandW * 0.46}
+              fill="none"
+              stroke={shHex}
+              strokeWidth="1.2"
+              opacity="0.5"
+            />
+            {r.milgrain && (
+              <ellipse
+                cx="0"
+                cy={innerR * 0.2}
+                rx={innerR + bandW * 0.85}
+                ry={innerR * 0.85 + bandW * 0.34}
+                fill="none"
+                stroke={hiHex}
+                strokeWidth="1.1"
+                strokeDasharray="2 3"
+              />
+            )}
+            {r.accentStones && r.accentCount > 0 && (
+              <>
+                {Array.from({ length: Math.min(6, Math.ceil(r.accentCount / 2)) }).map((_, idx) => {
+                  const ang = -Math.PI / 2 - 0.52 - idx * 0.16;
+                  const ax = Math.cos(ang) * (innerR + bandW * 0.4);
+                  const ay = innerR * 0.2 + Math.sin(ang) * (innerR * 0.85);
+                  const axR = Math.cos(Math.PI - ang) * (innerR + bandW * 0.4);
+                  return (
+                    <g key={idx}>
+                      <circle cx={ax} cy={ay} r={Math.max(2, bandW * 0.22)} fill="#F2F5F7" stroke={shHex} strokeWidth="0.7" />
+                      <circle cx={axR} cy={ay} r={Math.max(2, bandW * 0.22)} fill="#F2F5F7" stroke={shHex} strokeWidth="0.7" />
+                    </g>
+                  );
+                })}
+              </>
+            )}
+            <g transform={`translate(0, ${-innerR * 0.68})`}>
+              {r.settingType === 'halo' && (
+                <path
+                  d={getGemstonePath(r.stoneCut, sRx + 8, sRy + 8)}
+                  fill={hiHex}
+                  stroke={shHex}
+                  strokeWidth="1.2"
+                />
+              )}
+              {r.settingType === 'bezel' && (
+                <path
+                  d={getGemstonePath(r.stoneCut, sRx + 5, sRy + 5)}
+                  fill={`url(#${gradId})`}
+                  stroke={shHex}
+                  strokeWidth="1.3"
+                />
+              )}
+              <path
+                d={getGemstonePath(r.stoneCut, sRx, sRy)}
+                fill={stone.colorHex}
+                stroke={stone.deepHex}
+                strokeWidth="1.2"
+                opacity={stone.opacity}
+              />
+              <path d={getGemstoneTablePath(r.stoneCut, sRx, sRy)} fill={stone.accentHex} opacity="0.5" />
+              <path
+                d={`M ${-sRx * 0.48} ${-sRy * 0.34} L ${-sRx * 0.14} ${-sRy * 0.56} L ${sRx * 0.04} ${-sRy * 0.18}`}
+                fill="#FFFFFF"
+                opacity="0.58"
+              />
+              {(r.settingType === 'prong' || r.settingType === 'halo') &&
+                Array.from({ length: r.prongCount }).map((_, i) => {
+                  const ang = (i / r.prongCount) * Math.PI * 2 + Math.PI / r.prongCount;
+                  return (
