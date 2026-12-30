@@ -457,3 +457,95 @@ export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3D
         cancelAnimationFrame(frameId);
         window.clearTimeout(frameId);
         ro.disconnect();
+        renderer.domElement.removeEventListener('webglcontextlost', onLost);
+        renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
+        controls.dispose();
+        disposeGroup(subjectGroup);
+        shadowGeo.dispose();
+        shadowMat.dispose();
+        shadowTex.dispose();
+        envTex.dispose();
+        engineRef.current?.currentBump?.dispose();
+        renderer.dispose();
+        engineRef.current = null;
+      };
+    }, []);
+
+    // Update studio backdrop color dynamically
+    useEffect(() => {
+      const eng = engineRef.current;
+      if (!eng) return;
+      const bgHex = stageMode === 'espresso' ? 0x1d1815 : 0xefe9dc;
+      eng.scene.background = new THREE.Color(bgHex);
+      if (eng.scene.fog instanceof THREE.Fog) {
+        eng.scene.fog.color.setHex(bgHex);
+      }
+      eng.requestRender();
+    }, [stageMode]);
+
+    // Rebuild procedural jewelry geometry whenever design properties change
+    useEffect(() => {
+      const eng = engineRef.current;
+      if (!eng) return;
+
+      disposeGroup(eng.subjectGroup);
+      eng.subjectGroup.clear();
+      if (eng.currentBump) {
+        eng.currentBump.dispose();
+        eng.currentBump = null;
+      }
+
+      const metal = materials.find((m) => m.id === design.metalId) || materials[0];
+      const finish = finishes.find((f) => f.id === design.finishId) || finishes[0];
+      const getStone = (id?: string) => gemstones.find((g) => g.id === id) || gemstones[0];
+
+      const bump = createProceduralBumpTexture(finish.bumpPattern, eng.maxAniso);
+      eng.currentBump = bump;
+
+      const metalColor = adjustHex(metal.hex, design.metalTintShift || 0);
+      const effectiveRoughness = Math.max(
+        0.08,
+        Math.min(0.85, metal.roughness + finish.roughnessDelta + (1 - design.glossOverride) * 0.28)
+      );
+
+      const metalMat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(metalColor),
+        metalness: metal.metalness,
+        roughness: effectiveRoughness,
+        anisotropy: finish.anisotropy,
+        bumpMap: bump || undefined,
+        bumpScale: finish.bumpPattern === 'hammered' ? 0.024 : 0.008,
+        envMapIntensity: 1.1 * (design.highlightIntensity || 1),
+      });
+
+      const makeStoneMat = (spec: GemstoneSpec) =>
+        new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(spec.colorHex),
+          metalness: spec.id === 'gem-pearl' ? 0.08 : 0.05,
+          roughness: spec.id === 'gem-pearl' ? 0.24 : 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.05,
+          ior: Math.min(2.33, spec.ior),
+          transmission: spec.id === 'gem-pearl' || eng.isSoftwareGl ? 0 : 0.78,
+          thickness: 0.9,
+          attenuationColor: new THREE.Color(spec.deepHex),
+          transparent: true,
+          opacity: spec.id === 'gem-pearl' ? 1 : eng.isSoftwareGl ? 0.88 : 0.96,
+          envMapIntensity: 1.25,
+        });
+
+      const model = new THREE.Group();
+
+      if (design.category === 'ring') {
+        const r = design.params.ring;
+        const radius = 0.88 + (r.ringSizeUs - 6.5) * 0.032;
+        const tube = Math.max(0.085, r.bandWidthMm * 0.038);
+
+        // Shank band (flattened court/flat proportions)
+        const bandGeo = new THREE.TorusGeometry(radius, tube, 28, 84);
+        const band = new THREE.Mesh(bandGeo, metalMat);
+        band.scale.set(1, 1, Math.max(0.55, r.bandThicknessMm / Math.max(1.2, r.bandWidthMm) * 1.45));
+        band.castShadow = true;
+        band.receiveShadow = true;
+        model.add(band);
+
