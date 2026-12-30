@@ -274,3 +274,95 @@ export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3D
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = !isSoftwareGl;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setSize(container.clientWidth || 640, container.clientHeight || 480);
+
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      const onLost = (e: Event) => {
+        e.preventDefault();
+        setContextLost(true);
+      };
+      const onRestored = () => {
+        setContextLost(false);
+        engineRef.current?.requestRender();
+      };
+      renderer.domElement.addEventListener('webglcontextlost', onLost);
+      renderer.domElement.addEventListener('webglcontextrestored', onRestored);
+
+      const scene = new THREE.Scene();
+      const bgHex = stageMode === 'espresso' ? 0x1d1815 : 0xefe9dc;
+      scene.background = new THREE.Color(bgHex);
+      scene.fog = new THREE.Fog(bgHex, 8, 20);
+
+      // Mandatory procedural studio environment map (RoomEnvironment)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = envTex;
+      pmrem.dispose();
+
+      // Balanced 3-point warm/cool lighting rig
+      const hemi = new THREE.HemisphereLight(0xf6f3ef, 0x6b5c4f, 0.72);
+      scene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.2);
+      keyLight.position.set(4.5, 6.2, 4.2);
+      if (!isSoftwareGl) {
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.camera.left = -3.5;
+        keyLight.shadow.camera.right = 3.5;
+        keyLight.shadow.camera.top = 3.5;
+        keyLight.shadow.camera.bottom = -3.5;
+        keyLight.shadow.bias = -0.0005;
+        keyLight.shadow.normalBias = 0.02;
+      }
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xdce6f2, 1.05);
+      rimLight.position.set(-4.2, 3.6, -4.5);
+      scene.add(rimLight);
+
+      // Subtle grounded studio plinth shadow plane
+      const shadowTex = createContactShadowTexture();
+      const shadowGeo = new THREE.PlaneGeometry(4.2, 4.2);
+      const shadowMat = new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.65,
+      });
+      const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = 0.01;
+      scene.add(shadowPlane);
+
+      const camera = new THREE.PerspectiveCamera(
+        34,
+        (container.clientWidth || 640) / (container.clientHeight || 480),
+        0.1,
+        50
+      );
+      camera.position.copy(CAMERA_PRESETS.hero.pos);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(CAMERA_PRESETS.hero.target);
+      controls.enableDamping = !isSoftwareGl;
+      controls.dampingFactor = 0.08;
+      controls.minDistance = 1.9;
+      controls.maxDistance = 8.5;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.update();
+
+      const subjectGroup = new THREE.Group();
+      scene.add(subjectGroup);
+
+      let frameId = 0;
+      let renderBusy = false;
+      let renderDirty = false;
+      let disposed = false;
+
+      const afterDraw = (cb: () => void) => {
+        const gl = renderer.getContext() as WebGL2RenderingContext;
+        if (!gl || typeof gl.fenceSync !== 'function') {
+          frameId = window.setTimeout(cb, 80);
