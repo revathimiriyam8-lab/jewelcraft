@@ -421,3 +421,109 @@ export default function App() {
       <aside className="no-print hidden lg:flex w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--surface-primary)] p-4 justify-between sticky top-0 h-screen">
         <div className="space-y-6">
           <div className="px-2 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => {
+                setInStudio(false);
+                window.history.replaceState({}, '', '/');
+              }}
+              className="title-1 font-semibold text-[var(--text-primary)] cursor-pointer whitespace-nowrap"
+            >
+              JewelCraft
+            </button>
+          </div>
+
+          <nav aria-label="Studio navigation" className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = studioView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setStudioView(item.id)}
+                  className={[
+                    'w-full flex items-center gap-3 px-3 py-2 rounded-lg button-sm text-left transition-colors duration-300 cursor-pointer whitespace-nowrap',
+                    active
+                      ? 'bg-[var(--surface-primary-selected)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  <Icon size={18} weight={active ? 'fill' : 'regular'} className="shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 px-2">
+          <div className="min-w-0">
+            <p className="caption-3 text-[var(--text-primary)] truncate">{user.name}</p>
+            <p className="caption-5 text-[var(--text-tertiary)] truncate">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            aria-label="Toggle theme"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer shrink-0"
+          >
+            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      {sidebarOpen && (
+        <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-[var(--overlay-scrim)]" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative w-72 max-w-[82vw] bg-[var(--surface-primary)] border-r border-[var(--border-primary)] p-4 flex flex-col justify-between z-10 overflow-y-auto">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between px-2">
+                <span className="title-1 font-semibold text-[var(--text-primary)]">JewelCraft</span>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Close menu"
+                  className="p-2 rounded-lg hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <nav className="space-y-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = studioView === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setStudioView(item.id);
+                        setSidebarOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg button-sm text-left cursor-pointer ${
+                        active
+                          ? 'bg-[var(--surface-primary-selected)] text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)]'
+                      }`}
+                    >
+                      <Icon size={18} weight={active ? 'fill' : 'regular'} />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Compact Mobile Top Header */}
+        <header className="no-print lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--surface-primary)]">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
