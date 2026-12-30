@@ -172,3 +172,60 @@ export function buildDesignSvgString(
     const stone = getStone(b.stoneId);
     const count = b.style === 'cuff' ? 2 : b.style === 'tennis' ? 9 : 7;
     const rx = 96;
+    const ry = 54;
+    const stonesSvg = Array.from({ length: count })
+      .map((_, i) => {
+        const ang = b.style === 'cuff' ? (i === 0 ? Math.PI * 0.28 : Math.PI * 0.72) : (i / count) * Math.PI * 2;
+        const px = Math.cos(ang) * rx;
+        const py = Math.sin(ang) * ry;
+        return `<g transform="translate(${px.toFixed(1)}, ${py.toFixed(1)})">
+          <circle r="7.5" fill="url(#metalGrad)" stroke="${shHex}" stroke-width="0.9"/>
+          <circle r="5.5" fill="${stone.colorHex}" stroke="${stone.deepHex}" stroke-width="0.8"/>
+          <circle cx="-1.5" cy="-1.5" r="1.8" fill="${stone.accentHex}" opacity="0.7"/>
+        </g>`;
+      })
+      .join('');
+    parts.push(`
+      <g transform="translate(200, 152)">
+        ${b.style === 'cuff'
+          ? `<path d="M 58 38 A 96 54 0 1 1 -58 38" fill="none" stroke="url(#metalGrad)" stroke-width="${Math.max(10, b.widthMm * 1.3)}" stroke-linecap="round"/>`
+          : `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="none" stroke="url(#metalGrad)" stroke-width="${Math.max(7, b.widthMm * 1.2)}"/>`}
+        ${stonesSvg}
+      </g>
+    `);
+  } else {
+    // Custom component rendering directly
+    const sorted = [...design.components].filter((c) => c.visible).sort((a, b) => a.zIndex - b.zIndex);
+    sorted.forEach((c: CanvasComponent) => {
+      const cx = 200 + c.x * 1.5;
+      const cy = 150 + c.y * 1.3;
+      const rx = c.width * 1.2;
+      const ry = c.height * 1.2;
+      if (c.kind === 'stone' || c.kind === 'bead') {
+        const s = getStone(c.gemstoneId);
+        parts.push(`<g transform="translate(${cx}, ${cy}) rotate(${c.rotation})">
+          <path d="${getGemstonePath(c.cut || 'round', rx, ry)}" fill="${s.colorHex}" stroke="${s.deepHex}" stroke-width="1.2"/>
+          <path d="${getGemstoneTablePath(c.cut || 'round', rx, ry)}" fill="${s.accentHex}" opacity="0.5"/>
+        </g>`);
+      } else {
+        parts.push(`<g transform="translate(${cx}, ${cy}) rotate(${c.rotation})">
+          <rect x="${-rx}" y="${-ry}" width="${rx * 2}" height="${ry * 2}" rx="${Math.min(rx, ry)}" fill="url(#metalGrad)" stroke="${shHex}" stroke-width="1.2"/>
+        </g>`);
+      }
+    });
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="${width}" height="${height}" role="img" aria-label="${escapeXml(design.name)} conceptual jewelry preview">
+    <defs>
+      <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${hiHex}"/>
+        <stop offset="48%" stop-color="${baseHex}"/>
+        <stop offset="100%" stop-color="${shHex}"/>
+      </linearGradient>
+    </defs>
+    ${bgRect}
+    ${gridLines}
+    ${parts.join('\n')}
+    <text x="16" y="284" fill="${backdrop === 'espresso' ? '#C9C1B7' : '#73655D'}" font-family="Manrope, sans-serif" font-size="9">${escapeXml(metal.name)} · ${escapeXml(finish.name)}</text>
+  </svg>`;
+}
