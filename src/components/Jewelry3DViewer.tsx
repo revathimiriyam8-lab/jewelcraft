@@ -641,3 +641,95 @@ export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3D
         model.add(frame);
 
         const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 40), metalMat);
+        disc.rotation.x = Math.PI / 2;
+        disc.position.set(0, 0.08, 0.24);
+        model.add(disc);
+
+        const pStone = buildFacetedStoneMesh(
+          n.pendantCut,
+          Math.max(0.36, n.pendantSizeMm * 0.055),
+          makeStoneMat(getStone(n.pendantStoneId))
+        );
+        pStone.position.set(0, 0.08, 0.34);
+        pStone.rotation.x = Math.PI / 2;
+        model.add(pStone);
+
+        model.position.y = 0.45;
+      } else if (design.category === 'earring') {
+        const e = design.params.earring;
+        const stoneMat = makeStoneMat(getStone(e.stoneId));
+        const offsets = e.mirrorPair ? [-0.72, 0.72] : [0];
+        offsets.forEach((ox) => {
+          const single = new THREE.Group();
+          const stud = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), metalMat);
+          stud.position.set(0, 1.35, 0);
+          single.add(stud);
+
+          if (e.style === 'hoop' || e.style === 'huggie') {
+            const hoopR = Math.min(0.62, e.hoopDiameterMm * 0.032);
+            const hoop = new THREE.Mesh(new THREE.TorusGeometry(hoopR, Math.max(0.04, e.wireThicknessMm * 0.035), 16, 48), metalMat);
+            hoop.position.set(0, 0.75, 0);
+            single.add(hoop);
+          } else {
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.55, 10), metalMat);
+            stem.position.set(0, 1.0, 0);
+            single.add(stem);
+
+            const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 12, 32), metalMat);
+            bezel.position.set(0, 0.55, 0);
+            single.add(bezel);
+
+            const dropStone = buildFacetedStoneMesh(e.stoneCut, Math.max(0.45, e.stoneSizeMm * 0.075), stoneMat);
+            dropStone.position.set(0, 0.55, 0.05);
+            dropStone.rotation.x = Math.PI / 2;
+            single.add(dropStone);
+          }
+          single.position.x = ox;
+          model.add(single);
+        });
+        model.position.y = 0.05;
+      } else {
+        // Bracelet or Custom composition
+        const b = design.params.bracelet;
+        const radius = 1.08;
+        const isCuff = design.category === 'bracelet' && b.style === 'cuff';
+        const bandGeo = new THREE.TorusGeometry(
+          radius,
+          Math.max(0.08, b.widthMm * 0.018),
+          20,
+          72,
+          isCuff ? Math.PI * 1.65 : Math.PI * 2
+        );
+        const band = new THREE.Mesh(bandGeo, metalMat);
+        band.rotation.x = Math.PI / 2;
+        if (isCuff) band.rotation.z = -Math.PI * 0.32;
+        band.castShadow = true;
+        model.add(band);
+
+        const stoneMat = makeStoneMat(getStone(b.stoneId));
+        const stoneCount = isCuff ? 2 : 12;
+        for (let i = 0; i < stoneCount; i++) {
+          const ang = isCuff ? (i === 0 ? -Math.PI * 0.32 : Math.PI * 1.33) : (i / stoneCount) * Math.PI * 2;
+          const gem = new THREE.Mesh(
+            new THREE.SphereGeometry(isCuff ? 0.19 : 0.11, 20, 16),
+            stoneMat
+          );
+          gem.position.set(Math.cos(ang) * radius, 0.06, Math.sin(ang) * radius);
+          model.add(gem);
+        }
+        model.position.y = 0.38;
+        model.rotation.x = 0.25;
+      }
+
+      eng.subjectGroup.add(model);
+      eng.requestRender();
+    }, [design, materials, finishes, gemstones]);
+
+    const moveCamera = (preset: keyof typeof CAMERA_PRESETS) => {
+      const eng = engineRef.current;
+      if (!eng) return;
+      eng.targetCamPos = CAMERA_PRESETS[preset].pos.clone();
+      eng.targetLookAt = CAMERA_PRESETS[preset].target.clone();
+      eng.requestRender();
+    };
+
