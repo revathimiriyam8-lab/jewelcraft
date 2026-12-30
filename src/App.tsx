@@ -633,3 +633,108 @@ export default function App() {
                 showToast('Project updated.');
               }}
               onDuplicateProject={async (id) => {
+                await api.duplicateProject(id);
+                await loadWorkspaceData();
+                showToast('Project duplicated.');
+              }}
+              onDeleteProject={async (id) => {
+                await api.deleteProject(id);
+                await loadWorkspaceData();
+                showToast('Project removed.');
+              }}
+              onCreateDesign={handleCreateDesign}
+              onOpenDesign={(d) => {
+                setActiveDesignId(d.id);
+                setStudioView('workspace');
+              }}
+              onDeleteDesign={async (id) => {
+                await api.deleteDesign(id);
+                setDesigns((d) => d.filter((x) => x.id !== id));
+                if (activeDesignId === id) setActiveDesignId(null);
+                showToast('Design removed.');
+              }}
+            />
+          )}
+
+          {studioView === 'gallery' && (
+            <DesignGalleryView
+              templates={templates}
+              designs={designs}
+              catalog={catalog}
+              onCloneTemplate={handleCloneTemplate}
+              onOpenDesign={(d) => {
+                setActiveDesignId(d.id);
+                setStudioView('workspace');
+              }}
+            />
+          )}
+
+          {studioView === 'gemstones' && (
+            <GemstoneLibraryView
+              catalog={catalog}
+              activeDesign={activeDesign}
+              onApplyGemstone={handleApplyGemstone}
+            />
+          )}
+
+          {studioView === 'materials' && (
+            <MaterialStudioView
+              catalog={catalog}
+              activeDesign={activeDesign}
+              onApplyMaterial={handleApplyMaterial}
+            />
+          )}
+
+          {studioView === 'settings-designer' && (
+            <SettingDesignerView
+              activeDesign={activeDesign}
+              onApplySetting={handleApplySetting}
+            />
+          )}
+
+          {studioView === 'components' && (
+            <ComponentLibraryView
+              catalog={catalog}
+              activeDesign={activeDesign}
+              onInsertComponent={handleInsertComponent}
+            />
+          )}
+
+          {studioView === 'specs' && (
+            <SpecificationSheetView
+              design={activeDesign}
+              catalog={catalog}
+              savedSpecs={savedSpecs}
+              onSaveSpec={async (designId) => {
+                const res = await api.generateSpecification(designId);
+                setSavedSpecs((prev) => [res.specification, ...prev.filter((s) => s.id !== res.specification.id)]);
+              }}
+              onOpenExport={() => setStudioView('export')}
+            />
+          )}
+
+          {studioView === 'export' && (
+            <ExportStudioView
+              design={activeDesign}
+              catalog={catalog}
+              settings={settings}
+            />
+          )}
+
+          {studioView === 'profile' && (
+            <ProfileSettingsView
+              user={user}
+              settings={settings}
+              catalog={catalog}
+              theme={theme}
+              onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              onUserUpdated={setUser}
+              onSettingsUpdated={setSettings}
+              onLogout={handleLogout}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
