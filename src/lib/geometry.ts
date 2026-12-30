@@ -114,3 +114,61 @@ export function buildDesignSvgString(
     parts.push(`
       <g transform="translate(200, 162)">
         <ellipse cx="0" cy="${innerR * 0.2}" rx="${innerR + bandThicknessPx * 0.4}" ry="${innerR * 0.85}" fill="none" stroke="url(#metalGrad)" stroke-width="${bandThicknessPx}" />
+        <ellipse cx="0" cy="${innerR * 0.2}" rx="${innerR - bandThicknessPx * 0.08}" ry="${innerR * 0.85 - bandThicknessPx * 0.48}" fill="none" stroke="${shHex}" stroke-width="1.2" opacity="0.55" />
+        ${r.milgrain ? `<ellipse cx="0" cy="${innerR * 0.2}" rx="${innerR + bandThicknessPx * 0.82}" ry="${innerR * 0.85 + bandThicknessPx * 0.34}" fill="none" stroke="${hiHex}" stroke-width="1" stroke-dasharray="2 3" />` : ''}
+        <g transform="translate(0, ${-innerR * 0.68})">
+          ${r.settingType === 'halo' ? `<path d="${getGemstonePath(r.stoneCut, sRx + 8, sRy + 8)}" fill="${hiHex}" stroke="${shHex}" stroke-width="1.2"/>` : ''}
+          ${r.settingType === 'bezel' ? `<path d="${getGemstonePath(r.stoneCut, sRx + 4.5, sRy + 4.5)}" fill="url(#metalGrad)" stroke="${shHex}" stroke-width="1.4"/>` : ''}
+          <path d="${getGemstonePath(r.stoneCut, sRx, sRy)}" fill="${stone.colorHex}" stroke="${stone.deepHex}" stroke-width="1.3" opacity="${stone.opacity}"/>
+          <path d="${getGemstoneTablePath(r.stoneCut, sRx, sRy)}" fill="${stone.accentHex}" opacity="0.48"/>
+          <path d="M ${-sRx * 0.5} ${-sRy * 0.35} L ${-sRx * 0.15} ${-sRy * 0.58} L 0 ${-sRy * 0.2}" fill="#FFFFFF" opacity="0.55"/>
+          ${r.settingType === 'prong' || r.settingType === 'halo'
+            ? Array.from({ length: r.prongCount })
+                .map((_, i) => {
+                  const ang = (i / r.prongCount) * Math.PI * 2 + Math.PI / r.prongCount;
+                  const px = Math.cos(ang) * (sRx + 1);
+                  const py = Math.sin(ang) * (sRy + 1);
+                  return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="url(#metalGrad)" stroke="${shHex}" stroke-width="0.9"/>`;
+                })
+                .join('')
+            : ''}
+        </g>
+      </g>
+    `);
+  } else if (design.category === 'necklace') {
+    const n = design.params.necklace;
+    const stone = getStone(n.pendantStoneId);
+    const sR = Math.max(12, n.pendantSizeMm * 1.9);
+    const sRy = n.pendantCut === 'pear' || n.pendantCut === 'oval' || n.pendantCut === 'marquise' ? sR * 1.28 : sR;
+    parts.push(`
+      <g transform="translate(200, 145)">
+        <path d="M -98 -88 C -86 12, -30 46, 0 46 C 30 46, 86 12, 98 -88" fill="none" stroke="url(#metalGrad)" stroke-width="${Math.max(2.4, n.chainThicknessMm * 1.8)}" stroke-linecap="round" stroke-dasharray="${n.chainStyle === 'cable' ? '8 3' : n.chainStyle === 'pearl' ? '1 9' : 'none'}"/>
+        <circle cx="0" cy="48" r="4.5" fill="none" stroke="url(#metalGrad)" stroke-width="2.2"/>
+        <g transform="translate(0, 74)">
+          <circle cx="0" cy="0" r="${sR + 10}" fill="none" stroke="url(#metalGrad)" stroke-width="3.5"/>
+          <path d="${getGemstonePath(n.pendantCut, sR, sRy)}" fill="${stone.colorHex}" stroke="${stone.deepHex}" stroke-width="1.3"/>
+          <path d="${getGemstoneTablePath(n.pendantCut, sR, sRy)}" fill="${stone.accentHex}" opacity="0.46"/>
+        </g>
+      </g>
+    `);
+  } else if (design.category === 'earring') {
+    const e = design.params.earring;
+    const stone = getStone(e.stoneId);
+    const sRx = Math.max(9, e.stoneSizeMm * 1.65);
+    const sRy = e.stoneCut === 'pear' || e.stoneCut === 'oval' || e.stoneCut === 'marquise' ? sRx * 1.38 : sRx;
+    const drawSingle = (tx: number) => `
+      <g transform="translate(${tx}, 148)">
+        <circle cx="0" cy="-42" r="7" fill="url(#metalGrad)" stroke="${shHex}" stroke-width="1"/>
+        ${e.style === 'hoop' || e.style === 'huggie'
+          ? `<circle cx="0" cy="-6" r="${Math.min(44, e.hoopDiameterMm * 1.8)}" fill="none" stroke="url(#metalGrad)" stroke-width="${Math.max(4, e.wireThicknessMm * 3)}"/>`
+          : `<line x1="0" y1="-35" x2="0" y2="-6" stroke="url(#metalGrad)" stroke-width="2.6"/>
+             <path d="${getGemstonePath(e.stoneCut, sRx + 3, sRy + 3)}" fill="url(#metalGrad)" stroke="${shHex}" stroke-width="1"/>
+             <path d="${getGemstonePath(e.stoneCut, sRx, sRy)}" fill="${stone.colorHex}" stroke="${stone.deepHex}" stroke-width="1.2"/>
+             <path d="${getGemstoneTablePath(e.stoneCut, sRx, sRy)}" fill="${stone.accentHex}" opacity="0.46"/>`}
+      </g>`;
+    parts.push(e.mirrorPair ? `${drawSingle(148)}${drawSingle(252)}` : drawSingle(200));
+  } else if (design.category === 'bracelet') {
+    const b = design.params.bracelet;
+    const stone = getStone(b.stoneId);
+    const count = b.style === 'cuff' ? 2 : b.style === 'tennis' ? 9 : 7;
+    const rx = 96;
