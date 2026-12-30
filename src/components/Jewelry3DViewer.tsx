@@ -733,3 +733,94 @@ export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3D
       eng.requestRender();
     };
 
+    return (
+      <div
+        className={[
+          'relative w-full rounded-xl overflow-hidden border border-[var(--border-primary)]',
+          heightClass,
+        ].join(' ')}
+        style={{ backgroundColor: stageMode === 'espresso' ? '#1d1815' : '#efe9dc' }}
+      >
+        {/* Dedicated isolated WebGL canvas mount */}
+        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+
+        {contextLost && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[var(--surface-primary)] p-6 text-center">
+            <div>
+              <p className="title-3 text-[var(--text-primary)]">Three dimensional context paused</p>
+              <p className="caption-2 text-[var(--text-secondary)] mt-1">
+                Reload the viewport to restore interactive rotation and reflections.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Top-left quiet title indicator (no backdrop-filter over WebGL) */}
+        <div
+          className="absolute top-3 left-3 px-3 py-1.5 rounded-lg border border-[var(--border-primary)] pointer-events-none"
+          style={{
+            backgroundColor: stageMode === 'espresso' ? 'rgba(29,24,21,0.88)' : 'rgba(244,239,229,0.9)',
+            color: stageMode === 'espresso' ? '#f4efe5' : '#302723',
+          }}
+        >
+          <span className="caption-4">Interactive 3D study · Drag to orbit, scroll to zoom</span>
+        </div>
+
+        {/* Collapsible Unified Bottom Control Dock */}
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center max-w-[94%]">
+          <button
+            type="button"
+            onClick={() => setDockOpen((p) => !p)}
+            className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg border border-[var(--border-primary)] caption-4 cursor-pointer"
+            style={{
+              backgroundColor: stageMode === 'espresso' ? 'rgba(29,24,21,0.92)' : 'rgba(250,247,241,0.94)',
+              color: stageMode === 'espresso' ? '#f4efe5' : '#302723',
+            }}
+          >
+            {dockOpen ? <CaretDown size={14} /> : <CaretUp size={14} />}
+            <span>{dockOpen ? 'Hide controls' : 'Show controls'}</span>
+          </button>
+
+          {dockOpen && (
+            <div
+              className="flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[var(--border-primary)]"
+              style={{
+                backgroundColor: stageMode === 'espresso' ? 'rgba(29,24,21,0.94)' : 'rgba(250,247,241,0.96)',
+                color: stageMode === 'espresso' ? '#f4efe5' : '#302723',
+              }}
+            >
+              {(['hero', 'front', 'top', 'side'] as const).map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => moveCamera(preset)}
+                  className="px-2.5 py-1.5 rounded-md caption-4 capitalize hover:opacity-80 cursor-pointer border border-[var(--border-subtle)]"
+                >
+                  {preset === 'hero' ? '3/4 View' : preset}
+                </button>
+              ))}
+              <div className="w-px h-5 bg-[var(--border-primary)] mx-1" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => setStageMode((m) => (m === 'ivory' ? 'espresso' : 'ivory'))}
+                className="px-2.5 py-1.5 rounded-md caption-4 cursor-pointer border border-[var(--border-subtle)]"
+              >
+                {stageMode === 'ivory' ? 'Dark stage' : 'Ivory stage'}
+              </button>
+              <button
+                type="button"
+                onClick={() => moveCamera('hero')}
+                aria-label="Reset camera"
+                className="p-1.5 rounded-md cursor-pointer border border-[var(--border-subtle)]"
+              >
+                <ArrowCounterClockwise size={15} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+);
+
+Jewelry3DViewer.displayName = 'Jewelry3DViewer';
