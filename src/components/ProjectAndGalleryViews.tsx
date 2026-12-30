@@ -86,3 +86,91 @@ export const DashboardView: React.FC<DashboardProps> = ({
             onClick={() => onNavigate('projects')}
             className="caption-4 text-[var(--text-accent)] hover:underline cursor-pointer"
           >
+            Manage projects
+          </button>
+        </div>
+
+        {designs.length === 0 ? (
+          <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-10 text-center">
+            <h3 className="title-2 text-[var(--text-primary)]">No saved designs yet</h3>
+            <p className="body-6 text-[var(--text-secondary)] mt-2 max-w-md mx-auto">
+              Create a new ring, necklace, earring, or bracelet above, or clone one of the curated templates below.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {designs.slice(0, 6).map((des) => {
+              const metal = catalog.materials.find((m) => m.id === des.metalId);
+              return (
+                <article
+                  key={des.id}
+                  onClick={() => onOpenDesign(des)}
+                  className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] overflow-hidden cursor-pointer hover:border-[var(--border-strong)] transition-all duration-300"
+                >
+                  <div className="aspect-[4/3] bg-[var(--canvas-board)] border-b border-[var(--border-subtle)]">
+                    <DesignPreviewSvg
+                      design={des}
+                      materials={catalog.materials}
+                      finishes={catalog.finishes}
+                      gemstones={catalog.gemstones}
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="title-2 text-[var(--text-primary)] truncate">{des.name}</h3>
+                    <p className="caption-5 text-[var(--text-tertiary)] mt-1 tabular-nums">
+                      {formatCategoryLabel(des.category)} · {metal?.name || 'Alloy'} · {des.variants.length} variant{des.variants.length === 1 ? '' : 's'}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Starter Templates */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="heading-6 text-[var(--text-primary)]">Curated heirloom templates</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('gallery')}
+            className="caption-4 text-[var(--text-accent)] hover:underline cursor-pointer"
+          >
+            Browse full gallery
+          </button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {templates.slice(0, 3).map((tpl) => (
+            <article
+              key={tpl.id}
+              className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] overflow-hidden flex flex-col"
+            >
+              <div className="aspect-[4/3] bg-[var(--canvas-board)] border-b border-[var(--border-subtle)]">
+                <DesignPreviewSvg
+                  design={tpl}
+                  materials={catalog.materials}
+                  finishes={catalog.finishes}
+                  gemstones={catalog.gemstones}
+                />
+              </div>
+              <div className="p-4 flex items-center justify-between gap-3 mt-auto">
+                <div className="min-w-0">
+                  <h3 className="title-3 text-[var(--text-primary)] truncate">{tpl.name}</h3>
+                  <p className="caption-5 text-[var(--text-tertiary)]">{formatCategoryLabel(tpl.category)}</p>
+                </div>
+                <Button variant="secondary" size="sm" onClick={() => onCloneTemplate(tpl)}>
+                  Use template
+                </Button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+interface ProjectLibraryProps {
+  projects: ProjectRecord[];
+  designs: DesignRecord[];
