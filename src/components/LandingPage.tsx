@@ -476,3 +476,98 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {previewCategory === 'ring' && (
                       <div>
                         <div className="flex items-center justify-between mb-2">
+                          <label htmlFor="hero-band-width" className="title-4 text-[var(--text-primary)]">
+                            Band width
+                          </label>
+                          <span className="caption-4 text-[var(--text-secondary)] tabular-nums">
+                            {previewBandWidth.toFixed(1)} mm
+                          </span>
+                        </div>
+                        <input
+                          id="hero-band-width"
+                          type="range"
+                          min={1.6}
+                          max={7.5}
+                          step={0.1}
+                          value={previewBandWidth}
+                          onChange={(e) => setPreviewBandWidth(Number(e.target.value))}
+                          className="w-full accent-[var(--action-primary)] cursor-pointer"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <Button variant="secondary" fullWidth onClick={primaryCta}>
+                    Open full studio workspace
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Mandatory B11 Tagline Reveal Section */}
+        <TaglineRevealSection />
+
+        {/* Capabilities Bento Grid (asymmetric, single elevation) */}
+        <section id="capabilities" className="py-20 md:py-24 px-6 reveal-section">
+          <div className="max-w-[1200px] mx-auto">
+            <div className="max-w-[640px] mb-12">
+              <h2 className="heading-3 text-[var(--text-primary)]">
+                Sixteen studio tools under one quiet roof
+              </h2>
+              <p className="body-3 text-[var(--text-secondary)] mt-4">
+                Move from an initial band sketch to a three dimensional study and a printable specification sheet without switching software.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+              <article className="md:col-span-7 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 md:p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <p className="caption-4 text-[var(--text-accent)] mb-2">01. Parametric designers</p>
+                  <h3 className="heading-5 text-[var(--text-primary)]">
+                    Rings, necklaces, earrings, and bracelets on one precision canvas
+                  </h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-3 max-w-[540px]">
+                    Drag components into place, snap to millimeter guides, adjust rotation and layer order, group elements, and save named design variants while changes autosave to your workspace.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-x-6 gap-y-2 caption-2 text-[var(--text-tertiary)] pt-4 border-t border-[var(--border-subtle)]">
+                  <span>Undo and redo history</span>
+                  <span>Mirror earring pairs</span>
+                  <span>Ring size US 4 to 12</span>
+                  <span>Clasp and chain pairing</span>
+                </div>
+              </article>
+
+              <article className="md:col-span-5 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 md:p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <p className="caption-4 text-[var(--text-accent)] mb-2">02. Three dimensional inspection</p>
+                  <h3 className="heading-5 text-[var(--text-primary)]">
+                    Orbit your concept in studio lighting
+                  </h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-3">
+                    Real time WebGL geometry updates directly from your saved band width, setting style, stone cut, alloy hue, and surface finish with smooth rotation and zoom controls.
+                  </p>
+                </div>
+                <p className="caption-5 text-[var(--text-tertiary)] pt-4 border-t border-[var(--border-subtle)]">
+                  Includes camera presets and soft studio reflections.
+                </p>
+              </article>
+
+              <article className="md:col-span-5 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 md:p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <p className="caption-4 text-[var(--text-accent)] mb-2">03. Materials and gemstones</p>
+                  <h3 className="heading-5 text-[var(--text-primary)]">
+                    Calibrated alloys, finishes, and stone cuts
+                  </h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-3">
+                    Browse 12 simulated gemstones across 8 classic cuts, 8 noble metal palettes, and 6 surface finishes from high polish to hammered artisan patina.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 pt-4 border-t border-[var(--border-subtle)]">
+                  {catalog.materials.slice(0, 6).map((m) => (
+                    <span
+                      key={m.id}
+                      className="w-6 h-6 rounded-full border border-[var(--border-primary)]"
+                      style={{ backgroundColor: m.hex }}
