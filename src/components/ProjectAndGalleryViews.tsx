@@ -350,3 +350,91 @@ export const ProjectLibraryView: React.FC<ProjectLibraryProps> = ({
           <div>
             <label className="block title-4 text-[var(--text-primary)] mb-1">Primary category</label>
             <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as JewelryCategory)}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)] capitalize"
+            >
+              {(['ring', 'necklace', 'earring', 'bracelet', 'custom'] as JewelryCategory[]).map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Description</label>
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Notes on theme, client preferences, or material direction..."
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)] resize-none"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary">Create project</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(renaming)} onClose={() => setRenaming(null)} title="Rename project" maxWidth="sm">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!renaming || !renameVal.trim()) return;
+            await onUpdateProject(renaming.id, { name: renameVal.trim() });
+            setRenaming(null);
+          }}
+          className="space-y-4"
+        >
+          <input
+            required
+            value={renameVal}
+            onChange={(e) => setRenameVal(e.target.value)}
+            className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setRenaming(null)}>Cancel</Button>
+            <Button type="submit" variant="primary">Save name</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(confirmDelete)} onClose={() => setConfirmDelete(null)} title="Delete project?" maxWidth="sm">
+        <p className="body-6 text-[var(--text-secondary)] mb-5">
+          Remove "{confirmDelete?.name}" from your project list? Designs inside will remain safely accessible under Unassigned concepts.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+          <Button
+            variant="error"
+            onClick={async () => {
+              if (confirmDelete) await onDeleteProject(confirmDelete.id);
+              setConfirmDelete(null);
+            }}
+          >
+            Delete project
+          </Button>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+interface DesignGalleryProps {
+  templates: DesignRecord[];
+  designs: DesignRecord[];
+  catalog: CatalogBundle;
+  onCloneTemplate: (tpl: DesignRecord) => Promise<void>;
+  onOpenDesign: (design: DesignRecord) => void;
+}
+
+export const DesignGalleryView: React.FC<DesignGalleryProps> = ({
+  templates,
+  designs,
+  catalog,
+  onCloneTemplate,
+  onOpenDesign,
+}) => {
+  const [catFilter, setCatFilter] = useState<'all' | JewelryCategory>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'templates' | 'saved'>('all');
+
