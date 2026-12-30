@@ -380,3 +380,99 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       ))}
                     </div>
                     <span className="caption-5 text-[var(--text-tertiary)] hidden sm:inline whitespace-nowrap tabular-nums">
+                      {previewCategory === 'ring'
+                        ? `US 6.5 · ${ringSizeToDiameterMm(6.5)} mm ID`
+                        : `${selectedMetal.karat} alloy`}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-h-[300px] sm:min-h-[360px] flex items-center justify-center">
+                    <DesignPreviewSvg
+                      design={previewDesign}
+                      materials={catalog.materials}
+                      finishes={catalog.finishes}
+                      gemstones={catalog.gemstones}
+                      showCaption
+                    />
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 flex flex-col justify-between gap-6">
+                  <div className="space-y-5">
+                    <div>
+                      <p className="title-4 text-[var(--text-primary)] mb-2">Metal alloy</p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {catalog.materials.slice(0, 8).map((mat) => (
+                          <button
+                            key={mat.id}
+                            type="button"
+                            onClick={() => setPreviewMetalId(mat.id)}
+                            title={mat.name}
+                            aria-label={mat.name}
+                            className={[
+                              'h-10 rounded-lg border transition-transform duration-300 cursor-pointer flex items-center justify-center',
+                              previewMetalId === mat.id
+                                ? 'border-[var(--text-primary)] scale-[1.03]'
+                                : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]',
+                            ].join(' ')}
+                            style={{ backgroundColor: mat.hex }}
+                          />
+                        ))}
+                      </div>
+                      <p className="caption-5 text-[var(--text-tertiary)] mt-2">
+                        {selectedMetal.name}
+                      </p>
+                    </div>
+
+                    <div className="atelier-divider" />
+
+                    <div>
+                      <p className="title-4 text-[var(--text-primary)] mb-2">Gemstone hue</p>
+                      <div className="grid grid-cols-6 gap-2">
+                        {catalog.gemstones.slice(0, 6).map((gem) => (
+                          <button
+                            key={gem.id}
+                            type="button"
+                            onClick={() => setPreviewStoneId(gem.id)}
+                            title={gem.name}
+                            aria-label={gem.name}
+                            className={[
+                              'h-9 rounded-lg border transition-transform duration-300 cursor-pointer',
+                              previewStoneId === gem.id
+                                ? 'border-[var(--text-primary)] scale-[1.05]'
+                                : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]',
+                            ].join(' ')}
+                            style={{ backgroundColor: gem.colorHex }}
+                          />
+                        ))}
+                      </div>
+                      <p className="caption-5 text-[var(--text-tertiary)] mt-2">
+                        {selectedStone.name} · simulated IOR {selectedStone.ior}
+                      </p>
+                    </div>
+
+                    <div className="atelier-divider" />
+
+                    <div>
+                      <p className="title-4 text-[var(--text-primary)] mb-2">Stone cut</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(['round', 'oval', 'emerald', 'pear', 'cushion', 'princess'] as GemstoneCut[]).map((cut) => (
+                          <button
+                            key={cut}
+                            type="button"
+                            onClick={() => setPreviewCut(cut)}
+                            className={[
+                              'py-1.5 px-2 rounded-md caption-4 capitalize border transition-colors duration-300 cursor-pointer',
+                              previewCut === cut
+                                ? 'bg-[var(--surface-primary-selected)] border-[var(--border-strong)] text-[var(--text-primary)]'
+                                : 'bg-transparent border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                            ].join(' ')}
+                          >
+                            {cut}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {previewCategory === 'ring' && (
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
