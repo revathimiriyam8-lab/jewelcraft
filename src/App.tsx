@@ -316,3 +316,108 @@ export default function App() {
       locked: false,
       gemstoneId: lib.gemstoneId,
       cut: lib.cut,
+      settingType: lib.settingType,
+      shape: lib.shape,
+    };
+    await handleUpdateDesign(
+      { ...activeDesign, components: [...activeDesign.components, nextComp] },
+      true
+    );
+    setStudioView('workspace');
+    showToast(`Inserted ${lib.name} onto canvas.`);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      // ignore
+    }
+    setAuthToken(null);
+    setUser(null);
+    setProjects([]);
+    setDesigns([]);
+    setSavedSpecs([]);
+    setActiveDesignId(null);
+    setInStudio(false);
+    setStudioView('dashboard');
+    window.history.replaceState({}, '', '/');
+  };
+
+  if (notFound) {
+    return (
+      <NotFoundView
+        onReturn={() => {
+          setNotFound(false);
+          window.history.replaceState({}, '', '/');
+        }}
+      />
+    );
+  }
+
+  if (booting) {
+    return (
+      <div className="min-h-screen bg-[var(--surface-canvas)] p-8">
+        <div className="max-w-[1200px] mx-auto space-y-6">
+          <div className="h-12 rounded-xl skeleton-block w-64" />
+          <div className="h-[420px] rounded-2xl skeleton-block w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!inStudio || !user) {
+    return (
+      <>
+        <LandingPage
+          catalog={catalog}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          isAuthenticated={Boolean(user)}
+          onOpenAuth={(mode) => {
+            setAuthMode(mode);
+            setAuthModalOpen(true);
+          }}
+          onEnterStudio={() => {
+            setInStudio(true);
+            window.history.replaceState({}, '', '/studio');
+          }}
+        />
+        <AuthModal
+          open={authModalOpen}
+          initialMode={authMode}
+          onClose={() => setAuthModalOpen(false)}
+          onAuthenticated={async (u, s) => {
+            setUser(u);
+            setSettings(s);
+            setTheme(u.studioTheme || 'light');
+            await loadWorkspaceData();
+            setInStudio(true);
+            setStudioView('dashboard');
+            window.history.replaceState({}, '', '/studio');
+          }}
+        />
+      </>
+    );
+  }
+
+  const navItems: Array<{ id: StudioView; label: string; icon: React.ElementType }> = [
+    { id: 'dashboard', label: 'Dashboard', icon: SquaresFour },
+    { id: 'workspace', label: 'Design canvas', icon: Compass },
+    { id: 'projects', label: 'Projects', icon: FolderOpen },
+    { id: 'gallery', label: 'Gallery', icon: GridFour },
+    { id: 'gemstones', label: 'Gemstones', icon: Diamond },
+    { id: 'materials', label: 'Materials', icon: Palette },
+    { id: 'settings-designer', label: 'Settings', icon: Swatches },
+    { id: 'components', label: 'Components', icon: Cube },
+    { id: 'specs', label: 'Specifications', icon: FileText },
+    { id: 'export', label: 'Export studio', icon: Export },
+    { id: 'profile', label: 'Profile', icon: GearSix },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)] flex">
+      {/* Desktop Sidebar */}
+      <aside className="no-print hidden lg:flex w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--surface-primary)] p-4 justify-between sticky top-0 h-screen">
+        <div className="space-y-6">
+          <div className="px-2 flex items-center justify-between">
