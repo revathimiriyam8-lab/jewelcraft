@@ -237,3 +237,82 @@ export const DesignPreviewSvg: React.FC<DesignPreviewSvgProps> = ({
         return (
           <g transform="translate(200, 152)">
             {b.style === 'cuff' ? (
+              <path
+                d="M 58 38 A 96 54 0 1 1 -58 38"
+                fill="none"
+                stroke={`url(#${gradId})`}
+                strokeWidth={Math.max(10, b.widthMm * 1.3)}
+                strokeLinecap="round"
+              />
+            ) : (
+              <ellipse
+                cx="0"
+                cy="0"
+                rx={rx}
+                ry={ry}
+                fill="none"
+                stroke={`url(#${gradId})`}
+                strokeWidth={Math.max(7, b.widthMm * 1.25)}
+              />
+            )}
+            {Array.from({ length: count }).map((_, i) => {
+              const ang = b.style === 'cuff' ? (i === 0 ? Math.PI * 0.28 : Math.PI * 0.72) : (i / count) * Math.PI * 2;
+              const px = Math.cos(ang) * rx;
+              const py = Math.sin(ang) * ry;
+              return (
+                <g key={i} transform={`translate(${px}, ${py})`}>
+                  <circle r="7.5" fill={`url(#${gradId})`} stroke={shHex} strokeWidth="0.9" />
+                  <circle r="5.5" fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="0.8" />
+                  <circle cx="-1.5" cy="-1.5" r="1.8" fill={stone.accentHex} opacity="0.7" />
+                </g>
+              );
+            })}
+          </g>
+        );
+      })()}
+
+      {design.category === 'custom' && (
+        <g>
+          {[...design.components]
+            .filter((c) => c.visible)
+            .sort((a, b) => a.zIndex - b.zIndex)
+            .map((c) => {
+              const cx = 200 + c.x * 1.5;
+              const cy = 150 + c.y * 1.3;
+              const rx = Math.max(4, c.width * 1.15);
+              const ry = Math.max(4, c.height * 1.15);
+              if (c.kind === 'stone' || c.kind === 'bead') {
+                const s = getStone(c.gemstoneId);
+                return (
+                  <g key={c.id} transform={`translate(${cx}, ${cy}) rotate(${c.rotation})`}>
+                    <path d={getGemstonePath(c.cut || 'round', rx, ry)} fill={s.colorHex} stroke={s.deepHex} strokeWidth="1.2" opacity={s.opacity} />
+                    <path d={getGemstoneTablePath(c.cut || 'round', rx, ry)} fill={s.accentHex} opacity="0.5" />
+                  </g>
+                );
+              }
+              return (
+                <g key={c.id} transform={`translate(${cx}, ${cy}) rotate(${c.rotation})`}>
+                  <rect
+                    x={-rx}
+                    y={-ry}
+                    width={rx * 2}
+                    height={ry * 2}
+                    rx={Math.min(rx, ry)}
+                    fill={`url(#${gradId})`}
+                    stroke={shHex}
+                    strokeWidth="1.2"
+                  />
+                </g>
+              );
+            })}
+        </g>
+      )}
+
+      {showCaption && (
+        <text x="16" y="284" fill={captionFill} fontFamily="Manrope, sans-serif" fontSize="10">
+          {metal.name} · {finish.name}
+        </text>
+      )}
+    </svg>
+  );
+};
