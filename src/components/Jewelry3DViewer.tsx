@@ -90,3 +90,95 @@ function createProceduralBumpTexture(
     ctx.strokeStyle = '#5a5a5a';
     ctx.lineWidth = 1;
     for (let i = -size; i < size * 2; i += 6) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + size, size);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i - size, size);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.anisotropy = maxAniso;
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 12, size / 2, size / 2, size / 2);
+    g.addColorStop(0, 'rgba(30, 24, 20, 0.34)');
+    g.addColorStop(0.5, 'rgba(30, 24, 20, 0.14)');
+    g.addColorStop(1, 'rgba(30, 24, 20, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createStoneShape(cut: GemstoneCut, rx: number, ry: number): THREE.Shape {
+  const s = new THREE.Shape();
+  if (cut === 'emerald') {
+    const cx = rx * 0.65;
+    const cy = ry * 0.65;
+    s.moveTo(-cx, -ry);
+    s.lineTo(cx, -ry);
+    s.lineTo(rx, -cy);
+    s.lineTo(rx, cy);
+    s.lineTo(cx, ry);
+    s.lineTo(-cx, ry);
+    s.lineTo(-rx, cy);
+    s.lineTo(-rx, -cy);
+    s.closePath();
+  } else if (cut === 'princess') {
+    const c = Math.min(rx, ry) * 0.12;
+    s.moveTo(-rx + c, -ry);
+    s.lineTo(rx - c, -ry);
+    s.lineTo(rx, -ry + c);
+    s.lineTo(rx, ry - c);
+    s.lineTo(rx - c, ry);
+    s.lineTo(-rx + c, ry);
+    s.lineTo(-rx, ry - c);
+    s.lineTo(-rx, -ry + c);
+    s.closePath();
+  } else if (cut === 'pear') {
+    s.moveTo(0, ry);
+    s.bezierCurveTo(rx * 0.45, ry * 0.2, rx, -ry * 0.15, rx, -ry * 0.45);
+    s.bezierCurveTo(rx, -ry * 0.9, rx * 0.52, -ry, 0, -ry);
+    s.bezierCurveTo(-rx * 0.52, -ry, -rx, -ry * 0.9, -rx, -ry * 0.45);
+    s.bezierCurveTo(-rx, -ry * 0.15, -rx * 0.45, ry * 0.2, 0, ry);
+  } else if (cut === 'marquise') {
+    s.moveTo(0, ry);
+    s.quadraticCurveTo(rx * 1.15, 0, 0, -ry);
+    s.quadraticCurveTo(-rx * 1.15, 0, 0, ry);
+  } else {
+    s.absellipse(0, 0, rx, ry, 0, Math.PI * 2, false, 0);
+  }
+  return s;
+}
+
+function buildFacetedStoneMesh(
+  cut: GemstoneCut,
+  sizeUnits: number,
+  stoneMat: THREE.Material
+): THREE.Group {
+  const g = new THREE.Group();
+  const isElongated = cut === 'oval' || cut === 'pear' || cut === 'marquise' || cut === 'emerald';
+  const rx = sizeUnits * (isElongated ? 0.42 : 0.48);
+  const ry = sizeUnits * (isElongated ? 0.58 : 0.48);
+
+  const shape = createStoneShape(cut, rx, ry);
+  const crownGeo = new THREE.ExtrudeGeometry(shape, {
