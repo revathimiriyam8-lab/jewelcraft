@@ -458,3 +458,95 @@ export const SettingDesignerView: React.FC<SettingDesignerProps> = ({
               key={cnt}
               type="button"
               onClick={() => setProngCount(cnt)}
+              className={`px-3 py-1 rounded-md caption-4 cursor-pointer ${
+                prongCount === cnt
+                  ? 'bg-[var(--surface-primary)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {cnt}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {SETTING_GUIDE.map((s) => (
+          <article
+            key={s.type}
+            className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-5 flex flex-col justify-between gap-4"
+          >
+            <div>
+              <div className="h-32 rounded-xl border border-[var(--border-subtle)] bg-[var(--canvas-board)] flex items-center justify-center mb-4">
+                <svg viewBox="0 0 160 100" className="w-40 h-24" aria-hidden="true">
+                  {s.type === 'bezel' && (
+                    <>
+                      <circle cx="80" cy="50" r="28" fill="#C8A562" stroke="#7A5E2C" strokeWidth="1.5" />
+                      <circle cx="80" cy="50" r="21" fill="#EEF2F5" stroke="#9BA6B0" strokeWidth="1.2" />
+                    </>
+                  )}
+                  {s.type === 'prong' && (
+                    <>
+                      <circle cx="80" cy="50" r="22" fill="#EEF2F5" stroke="#9BA6B0" strokeWidth="1.2" />
+                      {Array.from({ length: prongCount }).map((_, i) => {
+                        const a = (i / prongCount) * Math.PI * 2 + Math.PI / prongCount;
+                        return (
+                          <circle key={i} cx={80 + Math.cos(a) * 23} cy={50 + Math.sin(a) * 23} r="4" fill="#C8A562" stroke="#7A5E2C" />
+                        );
+                      })}
+                    </>
+                  )}
+                  {s.type === 'halo' && (
+                    <>
+                      <circle cx="80" cy="50" r="30" fill="none" stroke="#C8A562" strokeWidth="7" strokeDasharray="6 3" />
+                      <circle cx="80" cy="50" r="19" fill="#284B7E" stroke="#132645" strokeWidth="1.2" />
+                    </>
+                  )}
+                  {s.type === 'pave' && (
+                    <>
+                      <rect x="20" y="38" width="120" height="24" rx="10" fill="#C8A562" stroke="#7A5E2C" />
+                      {[42, 61, 80, 99, 118].map((x) => (
+                        <circle key={x} cx={x} cy="50" r="6" fill="#EEF2F5" stroke="#9BA6B0" />
+                      ))}
+                    </>
+                  )}
+                  {s.type === 'channel' && (
+                    <>
+                      <rect x="20" y="35" width="120" height="6" rx="2" fill="#C8A562" />
+                      <rect x="20" y="59" width="120" height="6" rx="2" fill="#C8A562" />
+                      {[44, 68, 92, 116].map((x) => (
+                        <rect key={x} x={x - 10} y="42" width="20" height="16" rx="2" fill="#2A6B50" stroke="#143B2B" />
+                      ))}
+                    </>
+                  )}
+                  {s.type === 'tension' && (
+                    <>
+                      <path d="M 16 40 L 58 46 L 58 54 L 16 60 Z" fill="#BFC0BE" stroke="#616360" />
+                      <path d="M 144 40 L 102 46 L 102 54 L 144 60 Z" fill="#BFC0BE" stroke="#616360" />
+                      <circle cx="80" cy="50" r="20" fill="#EEF2F5" stroke="#9BA6B0" strokeWidth="1.2" />
+                    </>
+                  )}
+                </svg>
+              </div>
+              <h2 className="title-2 text-[var(--text-primary)]">{s.title}</h2>
+              <p className="caption-5 text-[var(--text-tertiary)] mt-0.5">
+                {s.security} · {s.light}
+              </p>
+              <p className="caption-2 text-[var(--text-secondary)] mt-2">{s.summary}</p>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!activeDesign}
+              onClick={() => onApplySetting(s.type, prongCount)}
+            >
+              Use {s.type} setting
+            </Button>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+interface ComponentLibraryProps {
