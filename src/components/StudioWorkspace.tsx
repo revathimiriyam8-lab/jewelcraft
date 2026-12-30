@@ -599,3 +599,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           </Button>
           <Button variant="primary" size="sm" onClick={onOpenExport}>
             <Export size={16} />
+            <span>Export</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Variants Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-primary)] px-4 py-2.5">
+        <div className="flex items-center gap-2 overflow-x-auto">
+          <span className="caption-4 text-[var(--text-tertiary)] whitespace-nowrap">Variants:</span>
+          {design.variants.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              onClick={() => activateVariant(v)}
+              className={[
+                'px-3 py-1 rounded-md caption-4 whitespace-nowrap border transition-colors duration-300 cursor-pointer',
+                v.id === design.activeVariantId
+                  ? 'bg-[var(--action-primary)] text-[var(--text-inverted)] border-transparent'
+                  : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]',
+              ].join(' ')}
+            >
+              {v.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={newVariantName}
+            onChange={(e) => setNewVariantName(e.target.value)}
+            placeholder="Variant name"
+            className="w-36 px-2.5 py-1 rounded-md bg-[var(--surface-canvas)] border border-[var(--border-primary)] caption-4 text-[var(--text-primary)]"
+          />
+          <Button variant="secondary" size="sm" onClick={saveNewVariant}>
+            <Plus size={14} />
+            <span>Save variant</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Studio Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        {/* Left Compact Component Palette */}
+        <aside className="xl:col-span-2 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-3">
+          <p className="title-4 text-[var(--text-primary)] mb-2 px-1">Add components</p>
+          <div className="grid grid-cols-2 xl:grid-cols-1 gap-1.5 max-h-[540px] overflow-y-auto">
+            {catalog.components.slice(0, 10).map((lib) => (
+              <button
+                key={lib.id}
+                type="button"
+                onClick={() => handleAddComponent(lib)}
+                className="text-left p-2 rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--surface-primary-hover)] transition-colors duration-300 cursor-pointer"
+              >
+                <p className="caption-3 text-[var(--text-primary)] truncate">{lib.name}</p>
+                <p className="caption-5 text-[var(--text-tertiary)] capitalize tabular-nums">
+                  {lib.kind} · {lib.defaultWidthMm}×{lib.defaultHeightMm} mm
+                </p>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        {/* Center Canvas & 3D Preview */}
+        <div className="xl:col-span-7 space-y-3">
+          {/* Canvas Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] px-3 py-2">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-secondary)]">
+              {[
+                { id: '2d', label: '2D Canvas' },
+                { id: '3d', label: '3D Preview' },
+                { id: 'split', label: 'Split' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setViewMode(m.id as '2d' | '3d' | 'split')}
+                  className={[
+                    'px-2.5 py-1 rounded-md caption-4 whitespace-nowrap cursor-pointer transition-colors duration-300 flex items-center gap-1',
+                    viewMode === m.id
+                      ? 'bg-[var(--surface-primary)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                  ].join(' ')}
+                >
+                  {m.id === '3d' && <Cube size={14} />}
+                  <span>{m.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {viewMode !== '3d' && (
+              <div className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  disabled={past.length === 0}
+                  title="Undo (Ctrl+Z)"
+                  aria-label="Undo"
+                  className="p-2 rounded-md hover:bg-[var(--surface-primary-hover)] disabled:opacity-35 cursor-pointer"
+                >
+                  <ArrowArcLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRedo}
+                  disabled={future.length === 0}
+                  title="Redo (Ctrl+Y)"
+                  aria-label="Redo"
+                  className="p-2 rounded-md hover:bg-[var(--surface-primary-hover)] disabled:opacity-35 cursor-pointer"
+                >
+                  <ArrowArcRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPanTool((p) => !p)}
+                  title="Toggle pan tool"
+                  aria-label="Toggle pan tool"
+                  className={`p-2 rounded-md cursor-pointer ${
+                    panTool ? 'bg-[var(--surface-primary-selected)] text-[var(--text-primary)]' : 'hover:bg-[var(--surface-primary-hover)]'
+                  }`}
+                >
+                  <HandGrabbing size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowGrid((g) => !g)}
+                  title="Toggle millimeter grid"
+                  aria-label="Toggle grid"
+                  className={`p-2 rounded-md cursor-pointer ${
+                    showGrid ? 'bg-[var(--surface-primary-selected)] text-[var(--text-primary)]' : 'hover:bg-[var(--surface-primary-hover)]'
+                  }`}
+                >
+                  <GridFour size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
+                  aria-label="Zoom out"
+                  className="p-2 rounded-md hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                >
+                  <MagnifyingGlassMinus size={16} />
+                </button>
+                <span className="caption-5 tabular-nums w-10 text-center text-[var(--text-secondary)]">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.15).toFixed(2))))}
+                  aria-label="Zoom in"
+                  className="p-2 rounded-md hover:bg-[var(--surface-primary-hover)] cursor-pointer"
