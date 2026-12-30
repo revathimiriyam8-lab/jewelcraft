@@ -749,3 +749,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                   onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.15).toFixed(2))))}
                   aria-label="Zoom in"
                   className="p-2 rounded-md hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                >
+                  <MagnifyingGlassPlus size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* 2D Canvas */}
+          {(viewMode === '2d' || viewMode === 'split') && (
+            <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--canvas-board)] overflow-hidden relative">
+              <svg
+                ref={svgRef}
+                viewBox="0 0 400 300"
+                className={`w-full block ${viewMode === 'split' ? 'h-[300px]' : 'h-[480px]'} ${
+                  panTool ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
+                }`}
+                onPointerDown={handleCanvasPointerDown}
+                onPointerMove={handleCanvasPointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                onWheel={(e) => {
+                  if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    setZoom((z) => Math.max(0.6, Math.min(2.4, Number((z - e.deltaY * 0.002).toFixed(2)))));
+                  }
+                }}
+                role="img"
+                aria-label="Interactive jewelry design canvas"
+              >
+                <defs>
+                  <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor={hiHex} />
+                    <stop offset="48%" stopColor={baseHex} />
+                    <stop offset="100%" stopColor={shHex} />
+                  </linearGradient>
+                  <pattern id={`grid-${uid}`} width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--canvas-grid)" strokeWidth="0.7" />
+                  </pattern>
+                </defs>
+
+                {showGrid && <rect width="400" height="300" fill={`url(#grid-${uid})`} />}
+
+                <g transform={`translate(${200 + pan.x}, ${150 + pan.y}) scale(${zoom})`}>
+                  {showGrid && (
+                    <g stroke="var(--canvas-grid-major)" strokeWidth="0.6" opacity="0.65">
+                      <line x1="0" y1="-150" x2="0" y2="150" />
+                      <line x1="-200" y1="0" x2="200" y2="0" />
+                    </g>
+                  )}
+
+                  {/* Parametric Underlay matching Ring / Necklace / Earring / Bracelet settings */}
+                  {renderCategoryUnderlay()}
+
+                  {/* Interactive Draggable Component Layers */}
+                  {[...design.components]
+                    .filter((c) => c.visible)
+                    .sort((a, b) => a.zIndex - b.zIndex)
+                    .map((comp) => {
+                      const cx = comp.x * 1.5;
+                      const cy = comp.y * 1.3;
+                      const rx = Math.max(4, comp.width * 0.9);
+                      const ry = Math.max(4, comp.height * 0.9);
+                      const isSel = selectedIds.includes(comp.id);
+
+                      return (
+                        <g
+                          key={comp.id}
+                          transform={`translate(${cx}, ${cy}) rotate(${comp.rotation})`}
+                          onPointerDown={(e) => handleCompPointerDown(e, comp)}
+                          style={{ cursor: comp.locked ? 'not-allowed' : panTool ? 'grab' : 'move' }}
+                        >
+                          {comp.kind === 'stone' || comp.kind === 'bead' ? (
+                            <>
+                              <path
+                                d={getGemstonePath(comp.cut || 'round', rx, ry)}
+                                fill={getStone(comp.gemstoneId).colorHex}
+                                stroke={getStone(comp.gemstoneId).deepHex}
+                                strokeWidth="1"
+                                opacity={getStone(comp.gemstoneId).opacity}
+                              />
+                              <path
+                                d={getGemstoneTablePath(comp.cut || 'round', rx, ry)}
+                                fill={getStone(comp.gemstoneId).accentHex}
+                                opacity="0.45"
+                                pointerEvents="none"
+                              />
+                            </>
+                          ) : (
+                            <rect
+                              x={-rx}
+                              y={-ry}
+                              width={rx * 2}
+                              height={ry * 2}
+                              rx={comp.kind === 'band' || comp.kind === 'link' ? Math.min(rx, ry) : Math.min(rx, ry) * 0.65}
+                              fill={comp.kind === 'halo' ? 'none' : `url(#${gradId})`}
+                              stroke={comp.kind === 'halo' ? hiHex : shHex}
+                              strokeWidth={comp.kind === 'halo' ? 2.4 : 1.1}
+                              opacity={comp.opacity ?? 0.6}
+                            />
+                          )}
+
+                          {isSel && (
+                            <rect
+                              x={-rx - 4}
+                              y={-ry - 4}
+                              width={(rx + 4) * 2}
+                              height={(ry + 4) * 2}
+                              rx="4"
+                              fill="none"
+                              stroke="var(--border-accent)"
+                              strokeWidth="1.4"
+                              strokeDasharray="3 2"
+                              pointerEvents="none"
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
+                </g>
+              </svg>
+
+              {settings.showDimensionsOverlay && (
+                <div className="px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--surface-primary)] flex flex-wrap items-center justify-between gap-2 caption-5 text-[var(--text-tertiary)] tabular-nums">
+                  <span>{liveSpec.dimensionsSummary}</span>
+                  <span>
+                    Est. {liveSpec.estimatedMetalGrams} g {metal.name} · {liveSpec.totalStoneCount} stone{liveSpec.totalStoneCount === 1 ? '' : 's'} ({liveSpec.estimatedTotalCarats} ct conceptual)
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 3D Interactive Preview */}
+          {(viewMode === '3d' || viewMode === 'split') && (
+            <Jewelry3DViewer
+              design={design}
+              materials={catalog.materials}
+              finishes={catalog.finishes}
+              gemstones={catalog.gemstones}
+              heightClass={viewMode === 'split' ? 'h-[320px]' : 'h-[480px]'}
+            />
+          )}
+
+          {/* Selected Component Quick Action Bar */}
+          {selectedIds.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] px-4 py-2.5">
+              <span className="caption-4 text-[var(--text-primary)]">
+                {selectedIds.length === 1 && selectedComp
+                  ? `Selected: ${selectedComp.label}`
+                  : `${selectedIds.length} components selected`}
