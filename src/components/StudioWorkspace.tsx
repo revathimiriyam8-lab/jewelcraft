@@ -449,3 +449,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                     cy={Math.sin(ang) * (sRy + 1.2)}
                     r="3"
                     fill={`url(#${gradId})`}
+                    stroke={shHex}
+                    strokeWidth="0.9"
+                  />
+                );
+              })}
+          </g>
+        </g>
+      );
+    }
+    if (design.category === 'necklace') {
+      const n = design.params.necklace;
+      const stone = getStone(n.pendantStoneId);
+      const sR = Math.max(12, n.pendantSizeMm * 1.9);
+      const sRy = n.pendantCut === 'pear' || n.pendantCut === 'oval' || n.pendantCut === 'marquise' ? sR * 1.3 : sR;
+      return (
+        <g opacity="0.9" pointerEvents="none">
+          <path
+            d="M -104 -86 C -92 14, -32 46, 0 46 C 32 46, 92 14, 104 -86"
+            fill="none"
+            stroke={`url(#${gradId})`}
+            strokeWidth={Math.max(2.6, n.chainThicknessMm * 1.8)}
+            strokeLinecap="round"
+            strokeDasharray={n.chainStyle === 'cable' ? '8 3' : n.chainStyle === 'pearl' ? '1 9' : 'none'}
+          />
+          <g transform="translate(0, 74)">
+            <circle cx="0" cy="0" r={sR + 10} fill="none" stroke={`url(#${gradId})`} strokeWidth="3.6" />
+            <path d={getGemstonePath(n.pendantCut, sR, sRy)} fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="1.2" opacity={stone.opacity} />
+            <path d={getGemstoneTablePath(n.pendantCut, sR, sRy)} fill={stone.accentHex} opacity="0.48" />
+          </g>
+        </g>
+      );
+    }
+    if (design.category === 'earring') {
+      const e = design.params.earring;
+      const stone = getStone(e.stoneId);
+      const sRx = Math.max(9, e.stoneSizeMm * 1.65);
+      const sRy = e.stoneCut === 'pear' || e.stoneCut === 'oval' || e.stoneCut === 'marquise' ? sRx * 1.38 : sRx;
+      const drawOne = (tx: number) => (
+        <g key={tx} transform={`translate(${tx}, 0)`}>
+          <circle cx="0" cy="-42" r="7" fill={`url(#${gradId})`} stroke={shHex} strokeWidth="1" />
+          {e.style === 'hoop' || e.style === 'huggie' ? (
+            <circle cx="0" cy="-6" r={Math.min(44, e.hoopDiameterMm * 1.85)} fill="none" stroke={`url(#${gradId})`} strokeWidth={Math.max(4, e.wireThicknessMm * 3)} />
+          ) : (
+            <>
+              <line x1="0" y1="-35" x2="0" y2="-4" stroke={`url(#${gradId})`} strokeWidth="2.8" />
+              <path d={getGemstonePath(e.stoneCut, sRx + 3.5, sRy + 3.5)} fill={`url(#${gradId})`} stroke={shHex} strokeWidth="1" />
+              <path d={getGemstonePath(e.stoneCut, sRx, sRy)} fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="1.2" opacity={stone.opacity} />
+              <path d={getGemstoneTablePath(e.stoneCut, sRx, sRy)} fill={stone.accentHex} opacity="0.48" />
+            </>
+          )}
+        </g>
+      );
+      return <g pointerEvents="none">{e.mirrorPair ? [drawOne(-52), drawOne(52)] : drawOne(0)}</g>;
+    }
+    if (design.category === 'bracelet') {
+      const b = design.params.bracelet;
+      const stone = getStone(b.stoneId);
+      const count = b.style === 'cuff' ? 2 : b.style === 'tennis' ? 9 : 7;
+      const rx = 96;
+      const ry = 54;
+      return (
+        <g pointerEvents="none">
+          {b.style === 'cuff' ? (
+            <path d="M 58 38 A 96 54 0 1 1 -58 38" fill="none" stroke={`url(#${gradId})`} strokeWidth={Math.max(10, b.widthMm * 1.3)} strokeLinecap="round" />
+          ) : (
+            <ellipse cx="0" cy="0" rx={rx} ry={ry} fill="none" stroke={`url(#${gradId})`} strokeWidth={Math.max(7, b.widthMm * 1.25)} />
+          )}
+          {Array.from({ length: count }).map((_, i) => {
+            const ang = b.style === 'cuff' ? (i === 0 ? Math.PI * 0.28 : Math.PI * 0.72) : (i / count) * Math.PI * 2;
+            const px = Math.cos(ang) * rx;
+            const py = Math.sin(ang) * ry;
+            return (
+              <g key={i} transform={`translate(${px}, ${py})`}>
+                <circle r="7.5" fill={`url(#${gradId})`} stroke={shHex} strokeWidth="0.9" />
+                <circle r="5.5" fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="0.8" />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Top Design Header Bar */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-4">
+        <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
+          <input
+            aria-label="Design name"
+            value={design.name}
+            onChange={(e) => onUpdateDesign({ ...design, name: e.target.value })}
+            className="heading-6 text-[var(--text-primary)] bg-transparent border border-transparent hover:border-[var(--border-subtle)] focus:border-[var(--border-accent)] rounded-lg px-2 py-1 min-w-[180px]"
+          />
+          <select
+            aria-label="Jewelry category"
+            value={design.category}
+            onChange={(e) =>
+              commitChange((curr) => ({ ...curr, category: e.target.value as JewelryCategory }), true)
+            }
+            className="caption-4 py-1.5 px-2.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] text-[var(--text-primary)] cursor-pointer"
+          >
+            {(['ring', 'necklace', 'earring', 'bracelet', 'custom'] as JewelryCategory[]).map((c) => (
+              <option key={c} value={c}>
+                {formatCategoryLabel(c)} designer
+              </option>
+            ))}
+          </select>
+          <span className="caption-5 text-[var(--text-tertiary)]">
+            {saveState === 'saving'
+              ? 'Saving changes'
+              : saveState === 'error'
+                ? 'Save failed. Check connection.'
+                : saveState === 'dirty'
+                  ? 'Unsaved edits'
+                  : 'Autosaved'}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => onUpdateDesign(design, true)} title="Save now">
+            <FloppyDisk size={16} />
+            <span>Save</span>
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => onDuplicateDesign(design)}>
+            <Copy size={16} />
+            <span>Duplicate</span>
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
+            <UploadSimple size={16} />
+            <span>Import JSON</span>
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onImportJson(f);
+              e.target.value = '';
+            }}
+          />
+          <Button variant="secondary" size="sm" onClick={onOpenSpecs}>
+            <FileText size={16} />
+            <span>Spec sheet</span>
+          </Button>
+          <Button variant="primary" size="sm" onClick={onOpenExport}>
+            <Export size={16} />
