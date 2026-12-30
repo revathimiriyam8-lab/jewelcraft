@@ -363,3 +363,94 @@ export const ExportStudioView: React.FC<ExportStudioProps> = ({ design, catalog,
       doc.text(`Surface finish: ${spec.finishName}`, 48, 554);
       doc.text(`Approximate metal weight: ${spec.estimatedMetalGrams} g`, 48, 574);
       doc.text(`Total simulated stones: ${spec.totalStoneCount} (${spec.estimatedTotalCarats} ct conceptual)`, 48, 594);
+
+      doc.setFontSize(9);
+      doc.setTextColor(115, 101, 93);
+      const lines = doc.splitTextToSize(`Note: ${spec.disclaimer}`, 499);
+      doc.text(lines, 48, 634);
+
+      doc.save(`${safeSlug}-sheet.pdf`);
+      setFeedback(`Downloaded ${safeSlug}-sheet.pdf specification sheet.`);
+    } catch (e) {
+      setFeedback(e instanceof Error ? e.message : 'PDF generation failed.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const exportJson = () => {
+    triggerDownload(
+      new Blob([JSON.stringify(design, null, 2)], { type: 'application/json' }),
+      `${safeSlug}.json`
+    );
+    setFeedback(`Downloaded ${safeSlug}.json design archive.`);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="heading-4 text-[var(--text-primary)]">Export studio</h1>
+        <p className="body-6 text-[var(--text-secondary)] mt-1">
+          Export clean vector artwork, high resolution raster renders, downloadable PDF sheets, or portable JSON backups for {design.name}.
+        </p>
+      </div>
+
+      {feedback && (
+        <div className="p-3 rounded-lg bg-[var(--surface-success-subtle)] border border-[var(--border-success)] caption-2 text-[var(--text-success)]">
+          {feedback}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 space-y-4">
+          <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] overflow-hidden p-4">
+            <div className="aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)]">
+              <DesignPreviewSvg
+                design={design}
+                materials={catalog.materials}
+                finishes={catalog.finishes}
+                gemstones={catalog.gemstones}
+                backdrop={backdrop}
+                showCaption
+              />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="title-4 text-[var(--text-primary)]">Three dimensional snapshot preview</p>
+              <Button variant="secondary" size="sm" onClick={export3dPng}>
+                <ImageIcon size={14} />
+                <span>Save 3D PNG</span>
+              </Button>
+            </div>
+            <Jewelry3DViewer
+              ref={viewer3dRef}
+              design={design}
+              materials={catalog.materials}
+              finishes={catalog.finishes}
+              gemstones={catalog.gemstones}
+              backdrop={backdrop === 'espresso' ? 'espresso' : 'ivory'}
+              heightClass="h-[280px]"
+            />
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 space-y-6">
+          <div>
+            <p className="title-4 text-[var(--text-primary)] mb-2">Backdrop surface</p>
+            <div className="grid grid-cols-3 gap-2">
+              {(['ivory', 'espresso', 'transparent'] as const).map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => setBackdrop(b)}
+                  className={`py-2 px-3 rounded-lg caption-4 capitalize border cursor-pointer ${
+                    backdrop === b
+                      ? 'bg-[var(--action-primary)] text-[var(--text-inverted)] border-transparent'
+                      : 'bg-[var(--surface-canvas)] text-[var(--text-secondary)] border-[var(--border-primary)]'
+                  }`}
+                >
+                  {b}
+                </button>
+              ))}
