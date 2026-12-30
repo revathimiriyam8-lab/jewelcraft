@@ -899,3 +899,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                 {selectedIds.length === 1 && selectedComp
                   ? `Selected: ${selectedComp.label}`
                   : `${selectedIds.length} components selected`}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button variant="secondary" size="sm" onClick={() => alignSelected('cx')}>
+                  Center X
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => alignSelected('cy')}>
+                  Center Y
+                </Button>
+                <Button variant="secondary" size="sm" onClick={groupSelected} disabled={selectedIds.length < 2}>
+                  <SelectionAll size={14} />
+                  <span>Group</span>
+                </Button>
+                <Button variant="secondary" size="sm" onClick={ungroupSelected}>
+                  <SelectionSlash size={14} />
+                  <span>Ungroup</span>
+                </Button>
+                <Button variant="error" size="sm" onClick={deleteSelected}>
+                  <Trash size={14} />
+                  <span>Remove</span>
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Parametric Inspector */}
+        <aside className="xl:col-span-3 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-4 space-y-4">
+          <div className="flex gap-1 p-1 rounded-lg bg-[var(--surface-secondary)]">
+            {[
+              { id: 'parameters', label: 'Shape', icon: SlidersHorizontal },
+              { id: 'finish', label: 'Material', icon: Cube },
+              { id: 'layers', label: 'Layers', icon: Stack },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setRightTab(tab.id as 'parameters' | 'finish' | 'layers')}
+                className={[
+                  'flex-1 py-1.5 px-2 rounded-md caption-4 transition-colors duration-300 cursor-pointer flex items-center justify-center gap-1',
+                  rightTab === tab.id
+                    ? 'bg-[var(--surface-primary)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                ].join(' ')}
+              >
+                <tab.icon size={13} />
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {rightTab === 'parameters' && (
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+              {design.category === 'ring' && (
+                <>
+                  <RangeField
+                    label="Ring size (US)"
+                    value={design.params.ring.ringSizeUs}
+                    min={4}
+                    max={12}
+                    step={0.5}
+                    suffix={` (${ringSizeToDiameterMm(design.params.ring.ringSizeUs)} mm)`}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, ringSizeUs: v } } }))}
+                  />
+                  <RangeField
+                    label="Band width"
+                    value={design.params.ring.bandWidthMm}
+                    min={1.5}
+                    max={10}
+                    step={0.1}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, bandWidthMm: v } } }))}
+                  />
+                  <RangeField
+                    label="Band thickness"
+                    value={design.params.ring.bandThicknessMm}
+                    min={1.2}
+                    max={3.5}
+                    step={0.1}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, bandThicknessMm: v } } }))}
+                  />
+                  <SelectField
+                    label="Band profile"
+                    value={design.params.ring.profile}
+                    options={BAND_PROFILES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, profile: v as BandProfile } } }))}
+                  />
+                  <SelectField
+                    label="Setting style"
+                    value={design.params.ring.settingType}
+                    options={SETTING_TYPES}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, settingType: v as SettingType } } }))}
+                  />
+                  <SelectField
+                    label="Center gemstone"
+                    value={design.params.ring.stoneId}
+                    options={catalog.gemstones.map((g) => ({ value: g.id, label: g.name }))}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, stoneId: v } } }))}
+                  />
+                  <SelectField
+                    label="Stone cut"
+                    value={design.params.ring.stoneCut}
+                    options={CUTS}
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, stoneCut: v as GemstoneCut } } }))}
+                  />
+                  <RangeField
+                    label="Center stone size"
+                    value={design.params.ring.stoneSizeMm}
+                    min={3}
+                    max={14}
+                    step={0.2}
+                    suffix=" mm"
+                    onChange={(v) => commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, stoneSizeMm: v } } }))}
+                  />
+                  <div className="flex items-center justify-between pt-1">
+                    <label htmlFor="milgrain-chk" className="caption-4 text-[var(--text-primary)]">
+                      Milgrain edge detail
+                    </label>
+                    <input
+                      id="milgrain-chk"
+                      type="checkbox"
+                      checked={design.params.ring.milgrain}
+                      onChange={(e) =>
+                        commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, milgrain: e.target.checked } } }))
+                      }
+                      className="w-4 h-4 accent-[var(--action-primary)] cursor-pointer"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="accent-chk" className="caption-4 text-[var(--text-primary)]">
+                      Shoulder accent stones
+                    </label>
+                    <input
+                      id="accent-chk"
+                      type="checkbox"
+                      checked={design.params.ring.accentStones}
+                      onChange={(e) =>
+                        commitChange((c) => ({ ...c, params: { ...c.params, ring: { ...c.params.ring, accentStones: e.target.checked } } }))
+                      }
+                      className="w-4 h-4 accent-[var(--action-primary)] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ring-engraving" className="block caption-4 text-[var(--text-primary)] mb-1">
+                      Inner band engraving note
+                    </label>
+                    <input
+                      id="ring-engraving"
+                      type="text"
+                      maxLength={32}
