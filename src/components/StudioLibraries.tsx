@@ -274,3 +274,95 @@ export const MaterialStudioView: React.FC<MaterialStudioProps> = ({
               </label>
               <input
                 type="range"
+                min={0.5}
+                max={1.5}
+                step={0.05}
+                value={highlight}
+                onChange={(e) => setHighlight(Number(e.target.value))}
+                className="w-full accent-[var(--action-primary)] cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <p className="caption-5 text-[var(--text-tertiary)] max-w-md">
+              Simulated alloy colors communicate visual direction only and do not replicate certified assay shades.
+            </p>
+            <Button
+              variant="primary"
+              disabled={!activeDesign}
+              onClick={() =>
+                onApplyMaterial({
+                  metalId,
+                  finishId,
+                  metalTintShift: tintShift,
+                  glossOverride: gloss,
+                  highlightIntensity: highlight,
+                })
+              }
+            >
+              Apply finish to active design
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Surface Finish Cards */}
+      <div>
+        <h2 className="heading-6 text-[var(--text-primary)] mb-3">Surface finishes</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {catalog.finishes.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFinishId(f.id)}
+              className={`rounded-xl border p-4 text-left cursor-pointer transition-colors duration-200 ${
+                finishId === f.id
+                  ? 'bg-[var(--surface-primary-selected)] border-[var(--border-accent)]'
+                  : 'bg-[var(--surface-primary)] border-[var(--border-primary)] hover:bg-[var(--surface-primary-hover)]'
+              }`}
+            >
+              <p className="title-3 text-[var(--text-primary)]">{f.name}</p>
+              <p className="caption-2 text-[var(--text-secondary)] mt-1">{f.description}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Curated Studio Presets */}
+      <div>
+        <h2 className="heading-6 text-[var(--text-primary)] mb-3">Atelier look presets</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {catalog.presets.map((p) => {
+            const pm = catalog.materials.find((m) => m.id === p.metalId);
+            return (
+              <div
+                key={p.id}
+                className="rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-4 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-5 h-5 rounded-full border border-[var(--border-primary)]" style={{ backgroundColor: pm?.hex || '#B59661' }} />
+                    <p className="title-4 text-[var(--text-primary)]">{p.name}</p>
+                  </div>
+                  <p className="caption-2 text-[var(--text-secondary)] mt-2">{p.note}</p>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setMetalId(p.metalId);
+                    setFinishId(p.finishId);
+                    setGloss(p.glossOverride);
+                    setHighlight(p.highlightIntensity);
+                    setTintShift(p.metalTintShift);
+                    if (activeDesign) {
+                      onApplyMaterial({
+                        metalId: p.metalId,
+                        finishId: p.finishId,
+                        glossOverride: p.glossOverride,
+                        highlightIntensity: p.highlightIntensity,
+                        metalTintShift: p.metalTintShift,
+                      });
+                    }
+                  }}
