@@ -94,3 +94,98 @@ const TaglineRevealSection: React.FC = () => {
             updateProgress();
           }
         });
+      },
+      { threshold: Array.from({ length: 11 }, (_, i) => i / 10) }
+    );
+
+    const onScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateProgress);
+    };
+
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    updateProgress();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [words.length]);
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="Design philosophy"
+      className="py-20 md:py-24 px-6 border-t border-b border-[var(--border-subtle)] bg-[var(--surface-primary)]"
+    >
+      <div className="max-w-[1200px] mx-auto">
+        <p className="heading-2 max-w-[820px] leading-[1.15]">
+          {words.map((word, idx) => (
+            <span
+              key={idx}
+              className={`tagline-word inline-block mr-[0.28em] ${idx < revealedCount ? 'is-revealed' : ''}`}
+            >
+              {word}
+            </span>
+          ))}
+        </p>
+      </div>
+    </section>
+  );
+};
+
+export const LandingPage: React.FC<LandingPageProps> = ({
+  catalog,
+  theme,
+  onToggleTheme,
+  isAuthenticated,
+  onOpenAuth,
+  onEnterStudio,
+}) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
+
+  // Interactive Hero Editor Preview state
+  const [previewCategory, setPreviewCategory] = useState<JewelryCategory>('ring');
+  const [previewMetalId, setPreviewMetalId] = useState<string>('metal-18k-yellow');
+  const [previewStoneId, setPreviewStoneId] = useState<string>('gem-sapphire');
+  const [previewCut, setPreviewCut] = useState<GemstoneCut>('oval');
+  const [previewBandWidth, setPreviewBandWidth] = useState<number>(2.8);
+
+  const templates = useRef(createSeedTemplates()).current;
+  const baseTemplate =
+    templates.find((t) => t.category === previewCategory) || templates[0];
+
+  const previewDesign: DesignRecord = {
+    ...baseTemplate,
+    metalId: previewMetalId,
+    params: {
+      ...baseTemplate.params,
+      ring: {
+        ...baseTemplate.params.ring,
+        stoneId: previewStoneId,
+        stoneCut: previewCut,
+        bandWidthMm: previewBandWidth,
+      },
+      necklace: {
+        ...baseTemplate.params.necklace,
+        pendantStoneId: previewStoneId,
+        pendantCut: previewCut,
+      },
+      earring: {
+        ...baseTemplate.params.earring,
+        stoneId: previewStoneId,
+        stoneCut: previewCut,
+      },
+      bracelet: {
+        ...baseTemplate.params.bracelet,
+        stoneId: previewStoneId,
+        stoneCut: previewCut,
+      },
+    },
+  };
+
+  // Scroll reveal observer for below-the-fold sections
