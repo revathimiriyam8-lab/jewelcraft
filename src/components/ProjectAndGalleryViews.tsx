@@ -262,3 +262,91 @@ export const ProjectLibraryView: React.FC<ProjectLibraryProps> = ({
                     </Button>
                     <Button
                       variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setRenaming(proj);
+                        setRenameVal(proj.name);
+                      }}
+                    >
+                      Rename
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => onDuplicateProject(proj.id)}>
+                      <Copy size={14} />
+                      <span>Duplicate</span>
+                    </Button>
+                    <Button variant="error" size="sm" onClick={() => setConfirmDelete(proj)}>
+                      <Trash size={14} />
+                    </Button>
+                  </div>
+                </div>
+
+                {attached.length > 0 && (
+                  <div className="pt-4 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {attached.map((d) => (
+                      <div
+                        key={d.id}
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 flex items-center justify-between gap-3"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onOpenDesign(d)}
+                          className="text-left min-w-0 flex-1 cursor-pointer"
+                        >
+                          <p className="caption-3 text-[var(--text-primary)] truncate hover:underline">{d.name}</p>
+                          <p className="caption-5 text-[var(--text-tertiary)] capitalize">{d.category}</p>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteDesign(d.id)}
+                          aria-label={`Delete ${d.name}`}
+                          className="p-1.5 rounded text-[var(--text-tertiary)] hover:text-[var(--text-error)] cursor-pointer"
+                        >
+                          <Trash size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Unassigned designs if any */}
+      {designs.some((d) => !d.projectId) && (
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-primary)] p-5 space-y-3">
+          <h2 className="title-2 text-[var(--text-primary)]">Unassigned concepts</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {designs
+              .filter((d) => !d.projectId)
+              .map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => onOpenDesign(d)}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-left hover:border-[var(--border-strong)] cursor-pointer"
+                >
+                  <p className="caption-3 text-[var(--text-primary)] truncate">{d.name}</p>
+                  <p className="caption-5 text-[var(--text-tertiary)] capitalize">{d.category}</p>
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Create new project" maxWidth="sm">
+        <form onSubmit={handleCreate} className="space-y-4">
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Project name</label>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Solstice Bridal Suite"
+              className="w-full px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] body-6 text-[var(--text-primary)]"
+            />
+          </div>
+          <div>
+            <label className="block title-4 text-[var(--text-primary)] mb-1">Primary category</label>
+            <select
