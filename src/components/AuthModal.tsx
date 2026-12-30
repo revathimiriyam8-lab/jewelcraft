@@ -121,3 +121,64 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] text-[var(--text-primary)] body-6 placeholder:text-[var(--text-tertiary)]"
               required
             />
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="auth-email" className="block title-4 text-[var(--text-primary)] mb-2">
+            Email address
+          </label>
+          <input
+            id="auth-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="clara@atelierbennett.com"
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] text-[var(--text-primary)] body-6 placeholder:text-[var(--text-tertiary)]"
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="auth-password" className="block title-4 text-[var(--text-primary)] mb-2">
+            Password
+          </label>
+          <input
+            id="auth-password"
+            type="password"
+            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] text-[var(--text-primary)] body-6 placeholder:text-[var(--text-tertiary)]"
+            required
+          />
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-[var(--surface-error-subtle)] border border-[var(--border-error)] caption-2 text-[var(--text-error)]"
+          >
+            {error}
+          </div>
+        )}
+
+        <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting}>
+          {submitting
+            ? mode === 'register'
+              ? 'Creating workspace'
+              : 'Signing in'
+            : mode === 'register'
+              ? 'Create studio account'
+              : 'Sign in to studio'}
+        </Button>
+
+        <p className="caption-5 text-[var(--text-tertiary)] text-center pt-1">
+          Passwords are salted and hashed on the server. All designs stay private to your account.
+        </p>
+      </form>
+    </Modal>
+  );
+};
