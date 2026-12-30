@@ -210,3 +210,109 @@ export default function App() {
         params: defaultDesignParams(),
         components: [],
       });
+      setDesigns((prev) => [res.design, ...prev]);
+      setActiveDesignId(res.design.id);
+      setStudioView('workspace');
+      showToast(`Created ${res.design.name}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not create design.', 'error');
+    }
+  };
+
+  const handleCloneTemplate = async (tpl: DesignRecord) => {
+    try {
+      const res = await api.duplicateDesign(tpl.id, projects[0]?.id ?? null);
+      setDesigns((prev) => [res.design, ...prev]);
+      setActiveDesignId(res.design.id);
+      setStudioView('workspace');
+      showToast(`Cloned ${tpl.name} into your workspace.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not clone template.', 'error');
+    }
+  };
+
+  const handleDuplicateDesign = async (design: DesignRecord) => {
+    try {
+      const res = await api.duplicateDesign(design.id, design.projectId);
+      setDesigns((prev) => [res.design, ...prev]);
+      setActiveDesignId(res.design.id);
+      showToast(`Duplicated ${design.name}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not duplicate design.', 'error');
+    }
+  };
+
+  const handleImportJson = async (file: File) => {
+    if (file.size > 1_500_000) {
+      showToast('Import failed. JSON file exceeds 1.5 MB.', 'error');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await api.importDesign(parsed);
+      setDesigns((prev) => [res.design, ...prev]);
+      setActiveDesignId(res.design.id);
+      setStudioView('workspace');
+      showToast(`Imported ${res.design.name}.`);
+    } catch {
+      showToast('Import failed. Select a valid JewelCraft JSON file.', 'error');
+    }
+  };
+
+  const handleApplyGemstone = async (gemId: string, cut: GemstoneCut) => {
+    if (!activeDesign) return;
+    const updated: DesignRecord = {
+      ...activeDesign,
+      params: {
+        ...activeDesign.params,
+        ring: { ...activeDesign.params.ring, stoneId: gemId, stoneCut: cut },
+        necklace: { ...activeDesign.params.necklace, pendantStoneId: gemId, pendantCut: cut },
+        earring: { ...activeDesign.params.earring, stoneId: gemId, stoneCut: cut },
+        bracelet: { ...activeDesign.params.bracelet, stoneId: gemId, stoneCut: cut },
+      },
+    };
+    await handleUpdateDesign(updated, true);
+    setStudioView('workspace');
+    showToast('Gemstone applied to active design.');
+  };
+
+  const handleApplyMaterial = async (patch: Partial<DesignRecord>) => {
+    if (!activeDesign) return;
+    await handleUpdateDesign({ ...activeDesign, ...patch }, true);
+    setStudioView('workspace');
+    showToast('Metal and finish applied to active design.');
+  };
+
+  const handleApplySetting = async (settingType: SettingType, prongCount: 4 | 6 | 8) => {
+    if (!activeDesign) return;
+    const updated: DesignRecord = {
+      ...activeDesign,
+      params: {
+        ...activeDesign.params,
+        ring: { ...activeDesign.params.ring, settingType, prongCount },
+        necklace: { ...activeDesign.params.necklace, settingType },
+        earring: { ...activeDesign.params.earring, settingType },
+      },
+    };
+    await handleUpdateDesign(updated, true);
+    setStudioView('workspace');
+    showToast(`Applied ${settingType} setting.`);
+  };
+
+  const handleInsertComponent = async (lib: LibraryComponent) => {
+    if (!activeDesign) return;
+    const nextComp = {
+      id: `cmp-${Date.now().toString(36)}`,
+      label: lib.name,
+      kind: lib.kind,
+      x: 0,
+      y: 0,
+      width: lib.defaultWidthMm,
+      height: lib.defaultHeightMm,
+      rotation: 0,
+      zIndex: activeDesign.components.length + 1,
+      visible: true,
+      locked: false,
+      gemstoneId: lib.gemstoneId,
+      cut: lib.cut,
