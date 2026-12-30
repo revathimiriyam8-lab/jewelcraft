@@ -366,3 +366,94 @@ export const Jewelry3DViewer = React.forwardRef<Jewelry3DViewerHandle, Jewelry3D
         const gl = renderer.getContext() as WebGL2RenderingContext;
         if (!gl || typeof gl.fenceSync !== 'function') {
           frameId = window.setTimeout(cb, 80);
+          return;
+        }
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (disposed) return;
+          const st = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (st === gl.UNSIGNALED) {
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            frameId = window.setTimeout(cb, 80);
+          }
+        };
+        frameId = window.setTimeout(poll, 5);
+      };
+
+      const requestRender = () => {
+        if (disposed) return;
+        if (renderBusy) {
+          renderDirty = true;
+          return;
+        }
+        renderBusy = true;
+        frameId = requestAnimationFrame(() => {
+          if (disposed) return;
+          renderDirty = false;
+          const eng = engineRef.current;
+          let stillAnimating = false;
+          if (eng && eng.targetCamPos && eng.targetLookAt) {
+            camera.position.lerp(eng.targetCamPos, isSoftwareGl ? 1 : 0.16);
+            controls.target.lerp(eng.targetLookAt, isSoftwareGl ? 1 : 0.16);
+            if (camera.position.distanceTo(eng.targetCamPos) < 0.02) {
+              camera.position.copy(eng.targetCamPos);
+              controls.target.copy(eng.targetLookAt);
+              eng.targetCamPos = null;
+              eng.targetLookAt = null;
+            } else {
+              stillAnimating = true;
+            }
+          }
+          controls.update();
+          renderer.render(scene, camera);
+          const done = () => {
+            renderBusy = false;
+            if (renderDirty || stillAnimating) requestRender();
+          };
+          if (isSoftwareGl) afterDraw(done);
+          else done();
+        });
+      };
+
+      controls.addEventListener('start', () => {
+        if (engineRef.current) {
+          engineRef.current.targetCamPos = null;
+          engineRef.current.targetLookAt = null;
+        }
+      });
+      controls.addEventListener('change', requestRender);
+
+      engineRef.current = {
+        scene,
+        camera,
+        renderer,
+        controls,
+        subjectGroup,
+        isSoftwareGl,
+        maxAniso: renderer.capabilities.getMaxAnisotropy(),
+        currentBump: null,
+        requestRender,
+        targetCamPos: null,
+        targetLookAt: null,
+      };
+
+      const onResize = () => {
+        if (!container || disposed) return;
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 480;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        requestRender();
+      };
+      const ro = new ResizeObserver(onResize);
+      ro.observe(container);
+
+      return () => {
+        disposed = true;
+        cancelAnimationFrame(frameId);
+        window.clearTimeout(frameId);
+        ro.disconnect();
