@@ -550,3 +550,95 @@ export const SettingDesignerView: React.FC<SettingDesignerProps> = ({
 };
 
 interface ComponentLibraryProps {
+  catalog: CatalogBundle;
+  activeDesign: DesignRecord | null;
+  onInsertComponent: (component: LibraryComponent) => void;
+}
+
+export const ComponentLibraryView: React.FC<ComponentLibraryProps> = ({
+  catalog,
+  activeDesign,
+  onInsertComponent,
+}) => {
+  const [query, setQuery] = useState('');
+  const [kindFilter, setKindFilter] = useState('all');
+
+  const kinds = useMemo(
+    () => ['all', ...Array.from(new Set(catalog.components.map((c) => c.kind)))],
+    [catalog.components]
+  );
+
+  const filtered = catalog.components.filter((c) => {
+    const matchKind = kindFilter === 'all' || c.kind === kindFilter;
+    const matchQuery =
+      !query.trim() ||
+      c.name.toLowerCase().includes(query.toLowerCase()) ||
+      c.description.toLowerCase().includes(query.toLowerCase());
+    return matchKind && matchQuery;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Component library</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Reusable bands, settings, clasps, links, beads, stones, and decorative motifs ready to place onto your canvas.
+          </p>
+        </div>
+
+        <div className="relative w-full md:w-72">
+          <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search components"
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--surface-primary)] border border-[var(--border-primary)] caption-2 text-[var(--text-primary)]"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-[var(--surface-secondary)] w-fit">
+        {kinds.map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setKindFilter(k)}
+            className={`px-3 py-1.5 rounded-md caption-4 capitalize cursor-pointer ${
+              kindFilter === k ? 'bg-[var(--surface-primary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {filtered.map((comp) => (
+          <article
+            key={comp.id}
+            className="rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-5 flex flex-col justify-between gap-4"
+          >
+            <div>
+              <p className="caption-5 text-[var(--text-accent)] capitalize">
+                {comp.kind} · {comp.defaultWidthMm} × {comp.defaultHeightMm} mm
+              </p>
+              <h2 className="title-2 text-[var(--text-primary)] mt-1">{comp.name}</h2>
+              <p className="caption-2 text-[var(--text-secondary)] mt-2">{comp.description}</p>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!activeDesign}
+              onClick={() => onInsertComponent(comp)}
+            >
+              <Plus size={14} />
+              <span>Insert onto canvas</span>
+            </Button>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+};
