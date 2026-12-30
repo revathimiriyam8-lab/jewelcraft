@@ -299,3 +299,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
   };
 
   const updateSelectedComp = (patch: Partial<CanvasComponent>) => {
+    if (!selectedComp) return;
+    commitChange((curr) => ({
+      ...curr,
+      components: curr.components.map((c) => (c.id === selectedComp.id ? { ...c, ...patch } : c)),
+    }));
+  };
+
+  const alignSelected = (axis: 'cx' | 'cy') => {
+    if (selectedIds.length === 0) return;
+    commitChange((curr) => ({
+      ...curr,
+      components: curr.components.map((c) =>
+        selectedIds.includes(c.id) ? { ...c, [axis === 'cx' ? 'x' : 'y']: 0 } : c
+      ),
+    }));
+  };
+
+  const groupSelected = () => {
+    if (selectedIds.length < 2) return;
+    const gid = `grp-${Date.now().toString(36)}`;
+    commitChange((curr) => ({
+      ...curr,
+      components: curr.components.map((c) => (selectedIds.includes(c.id) ? { ...c, groupId: gid } : c)),
+    }));
+  };
+
+  const ungroupSelected = () => {
+    const gids = new Set(
+      design.components.filter((c) => selectedIds.includes(c.id) && c.groupId).map((c) => c.groupId!)
+    );
+    if (gids.size === 0) return;
+    commitChange((curr) => ({
+      ...curr,
+      components: curr.components.map((c) => (c.groupId && gids.has(c.groupId) ? { ...c, groupId: null } : c)),
+    }));
+  };
+
+  const shiftLayer = (id: string, delta: number) => {
+    commitChange((curr) => ({
+      ...curr,
+      components: curr.components.map((c) => (c.id === id ? { ...c, zIndex: Math.max(0, c.zIndex + delta) } : c)),
+    }));
+  };
+
+  const deleteSelected = () => {
+    if (selectedIds.length === 0) return;
+    commitChange((curr) => ({
+      ...curr,
+      components: curr.components.filter((c) => !selectedIds.includes(c.id)),
+    }));
+    setSelectedIds([]);
+  };
+
+  // Variants
+  const saveNewVariant = () => {
+    const label = newVariantName.trim() || `Variant ${design.variants.length + 1}`;
+    const vId = `v-${Date.now().toString(36)}`;
+    const primaryStoneId =
+      design.category === 'ring'
+        ? design.params.ring.stoneId
+        : design.category === 'necklace'
+          ? design.params.necklace.pendantStoneId
+          : design.category === 'earring'
+            ? design.params.earring.stoneId
+            : design.params.bracelet.stoneId;
+    const primaryCut =
+      design.category === 'ring'
+        ? design.params.ring.stoneCut
+        : design.category === 'necklace'
+          ? design.params.necklace.pendantCut
+          : design.category === 'earring'
+            ? design.params.earring.stoneCut
+            : design.params.bracelet.stoneCut;
+
+    const variant: DesignVariant = {
+      id: vId,
+      name: label,
+      metalId: design.metalId,
+      finishId: design.finishId,
+      primaryStoneId,
+      primaryCut,
+      metalTintShift: design.metalTintShift,
+      glossOverride: design.glossOverride,
+      highlightIntensity: design.highlightIntensity,
+      params: JSON.parse(JSON.stringify(design.params)),
+      components: JSON.parse(JSON.stringify(design.components)),
+      createdAt: new Date().toISOString(),
+    };
+    setNewVariantName('');
+    commitChange(
+      (curr) => ({
+        ...curr,
+        variants: [...curr.variants, variant],
+        activeVariantId: vId,
+      }),
+      true
+    );
+  };
+
+  const activateVariant = (v: DesignVariant) => {
+    commitChange(
+      (curr) => ({
+        ...curr,
+        activeVariantId: v.id,
+        metalId: v.metalId,
+        finishId: v.finishId,
+        metalTintShift: v.metalTintShift,
+        glossOverride: v.glossOverride,
+        highlightIntensity: v.highlightIntensity,
+        params: JSON.parse(JSON.stringify(v.params)),
+        components: JSON.parse(JSON.stringify(v.components)),
+      }),
+      true
+    );
+  };
+
+  const renderCategoryUnderlay = () => {
+    if (design.category === 'ring') {
+      const r = design.params.ring;
+      const stone = getStone(r.stoneId);
+      const bandW = Math.max(8, r.bandWidthMm * 3.1);
+      const innerR = 54 + (r.ringSizeUs - 6.5) * 2.1;
+      const sRx = r.stoneSizeMm * (r.stoneCut === 'emerald' || r.stoneCut === 'pear' || r.stoneCut === 'marquise' ? 2.1 : 2.35);
+      const sRy = r.stoneSizeMm * (r.stoneCut === 'oval' || r.stoneCut === 'pear' || r.stoneCut === 'marquise' ? 2.95 : 2.35);
+      return (
+        <g opacity="0.92" pointerEvents="none">
+          <ellipse cx="0" cy={innerR * 0.2 + 12} rx={innerR + bandW * 0.4} ry={innerR * 0.85} fill="none" stroke={`url(#${gradId})`} strokeWidth={bandW} />
+          <ellipse cx="0" cy={innerR * 0.2 + 12} rx={innerR - bandW * 0.08} ry={innerR * 0.85 - bandW * 0.46} fill="none" stroke={shHex} strokeWidth="1.1" opacity="0.5" />
+          {r.milgrain && (
+            <ellipse cx="0" cy={innerR * 0.2 + 12} rx={innerR + bandW * 0.84} ry={innerR * 0.85 + bandW * 0.34} fill="none" stroke={hiHex} strokeWidth="1.1" strokeDasharray="2 3" />
+          )}
+          <g transform={`translate(0, ${-innerR * 0.68 + 12})`}>
+            {r.settingType === 'halo' && (
+              <path d={getGemstonePath(r.stoneCut, sRx + 8, sRy + 8)} fill={hiHex} stroke={shHex} strokeWidth="1.2" />
+            )}
+            {r.settingType === 'bezel' && (
+              <path d={getGemstonePath(r.stoneCut, sRx + 5, sRy + 5)} fill={`url(#${gradId})`} stroke={shHex} strokeWidth="1.3" />
+            )}
+            <path d={getGemstonePath(r.stoneCut, sRx, sRy)} fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="1.3" opacity={stone.opacity} />
+            <path d={getGemstoneTablePath(r.stoneCut, sRx, sRy)} fill={stone.accentHex} opacity="0.48" />
+            {(r.settingType === 'prong' || r.settingType === 'halo') &&
+              Array.from({ length: r.prongCount }).map((_, i) => {
+                const ang = (i / r.prongCount) * Math.PI * 2 + Math.PI / r.prongCount;
+                return (
+                  <circle
+                    key={i}
+                    cx={Math.cos(ang) * (sRx + 1.2)}
+                    cy={Math.sin(ang) * (sRy + 1.2)}
+                    r="3"
+                    fill={`url(#${gradId})`}
