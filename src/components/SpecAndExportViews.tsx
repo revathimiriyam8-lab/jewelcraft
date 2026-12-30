@@ -90,3 +90,94 @@ export const SpecificationSheetView: React.FC<SpecViewProps> = ({
           Open a design from your dashboard or project library to generate its specification sheet.
         </p>
       </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Specification sheet</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Structured conceptual summary derived directly from {design.name}.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              await onSaveSpec(design.id);
+              setStatusMsg('Specification snapshot saved to specifications.json.');
+            }}
+          >
+            Save snapshot
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => window.print()}>
+            <Printer size={15} />
+            <span>Print sheet</span>
+          </Button>
+          <Button variant="primary" size="sm" onClick={onOpenExport}>
+            Export PDF
+          </Button>
+        </div>
+      </div>
+
+      {statusMsg && (
+        <div className="no-print p-3 rounded-lg bg-[var(--surface-success-subtle)] border border-[var(--border-success)] caption-2 text-[var(--text-success)]">
+          {statusMsg}
+        </div>
+      )}
+
+      {/* Printable Sheet */}
+      <article className="print-sheet rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-6 md:p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-[var(--border-subtle)]">
+          <div>
+            <p className="caption-4 text-[var(--text-accent)]">JewelCraft Conceptual Specification</p>
+            <h2 className="heading-4 text-[var(--text-primary)] mt-1">{spec.designName}</h2>
+            <p className="caption-2 text-[var(--text-secondary)] mt-1">{spec.dimensionsSummary}</p>
+          </div>
+          <div className="caption-5 text-[var(--text-tertiary)] md:text-right tabular-nums">
+            <p>Reference: {design.id}</p>
+            <p>Category: {formatCategoryLabel(spec.category)}</p>
+            <p>Updated: {new Date(design.updatedAt).toLocaleDateString()}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--canvas-board)] overflow-hidden aspect-[4/3]">
+            <DesignPreviewSvg
+              design={design}
+              materials={catalog.materials}
+              finishes={catalog.finishes}
+              gemstones={catalog.gemstones}
+              backdrop="ivory"
+              showCaption
+            />
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-2 gap-4">
+            {[
+              { label: 'Metal alloy', value: spec.metalName },
+              { label: 'Surface finish', value: spec.finishName },
+              { label: 'Approx. metal weight', value: `${spec.estimatedMetalGrams} g` },
+              { label: 'Total stones', value: `${spec.totalStoneCount} (${spec.estimatedTotalCarats} ct)` },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+                <p className="caption-5 text-[var(--text-tertiary)]">{item.label}</p>
+                <p className="title-2 text-[var(--text-primary)] tabular-nums mt-1">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Gemstone Table */}
+        <div>
+          <h3 className="title-2 text-[var(--text-primary)] mb-3">Gemstone schedule</h3>
+          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[var(--surface-secondary)] caption-4 text-[var(--text-secondary)]">
+                  <th className="py-2.5 px-4">Simulated stone</th>
+                  <th className="py-2.5 px-4">Cut</th>
+                  <th className="py-2.5 px-4">Size</th>
