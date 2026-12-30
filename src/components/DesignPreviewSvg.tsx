@@ -157,3 +157,83 @@ export const DesignPreviewSvg: React.FC<DesignPreviewSvgProps> = ({
                 Array.from({ length: r.prongCount }).map((_, i) => {
                   const ang = (i / r.prongCount) * Math.PI * 2 + Math.PI / r.prongCount;
                   return (
+                    <circle
+                      key={i}
+                      cx={Math.cos(ang) * (sRx + 1.2)}
+                      cy={Math.sin(ang) * (sRy + 1.2)}
+                      r="3"
+                      fill={`url(#${gradId})`}
+                      stroke={shHex}
+                      strokeWidth="0.9"
+                    />
+                  );
+                })}
+            </g>
+          </g>
+        );
+      })()}
+
+      {design.category === 'necklace' && (() => {
+        const n = design.params.necklace;
+        const stone = getStone(n.pendantStoneId);
+        const sR = Math.max(12, n.pendantSizeMm * 1.9);
+        const sRy = n.pendantCut === 'pear' || n.pendantCut === 'oval' || n.pendantCut === 'marquise' ? sR * 1.3 : sR;
+        return (
+          <g transform="translate(200, 146)">
+            <path
+              d="M -104 -86 C -92 14, -32 46, 0 46 C 32 46, 92 14, 104 -86"
+              fill="none"
+              stroke={`url(#${gradId})`}
+              strokeWidth={Math.max(2.6, n.chainThicknessMm * 1.8)}
+              strokeLinecap="round"
+              strokeDasharray={n.chainStyle === 'cable' ? '8 3' : n.chainStyle === 'pearl' ? '1 9' : 'none'}
+            />
+            <circle cx="0" cy="48" r="5" fill="none" stroke={`url(#${gradId})`} strokeWidth="2.4" />
+            <g transform="translate(0, 74)">
+              <circle cx="0" cy="0" r={sR + 10} fill="none" stroke={`url(#${gradId})`} strokeWidth="3.6" />
+              <path d={getGemstonePath(n.pendantCut, sR, sRy)} fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="1.2" opacity={stone.opacity} />
+              <path d={getGemstoneTablePath(n.pendantCut, sR, sRy)} fill={stone.accentHex} opacity="0.48" />
+            </g>
+          </g>
+        );
+      })()}
+
+      {design.category === 'earring' && (() => {
+        const e = design.params.earring;
+        const stone = getStone(e.stoneId);
+        const sRx = Math.max(9, e.stoneSizeMm * 1.65);
+        const sRy = e.stoneCut === 'pear' || e.stoneCut === 'oval' || e.stoneCut === 'marquise' ? sRx * 1.38 : sRx;
+        const drawOne = (tx: number) => (
+          <g key={tx} transform={`translate(${tx}, 148)`}>
+            <circle cx="0" cy="-42" r="7" fill={`url(#${gradId})`} stroke={shHex} strokeWidth="1" />
+            {e.style === 'hoop' || e.style === 'huggie' ? (
+              <circle
+                cx="0"
+                cy="-6"
+                r={Math.min(44, e.hoopDiameterMm * 1.85)}
+                fill="none"
+                stroke={`url(#${gradId})`}
+                strokeWidth={Math.max(4, e.wireThicknessMm * 3)}
+              />
+            ) : (
+              <>
+                <line x1="0" y1="-35" x2="0" y2="-4" stroke={`url(#${gradId})`} strokeWidth="2.8" />
+                <path d={getGemstonePath(e.stoneCut, sRx + 3.5, sRy + 3.5)} fill={`url(#${gradId})`} stroke={shHex} strokeWidth="1" />
+                <path d={getGemstonePath(e.stoneCut, sRx, sRy)} fill={stone.colorHex} stroke={stone.deepHex} strokeWidth="1.2" opacity={stone.opacity} />
+                <path d={getGemstoneTablePath(e.stoneCut, sRx, sRy)} fill={stone.accentHex} opacity="0.48" />
+              </>
+            )}
+          </g>
+        );
+        return e.mirrorPair ? [drawOne(148), drawOne(252)] : drawOne(200);
+      })()}
+
+      {design.category === 'bracelet' && (() => {
+        const b = design.params.bracelet;
+        const stone = getStone(b.stoneId);
+        const count = b.style === 'cuff' ? 2 : b.style === 'tennis' ? 9 : 7;
+        const rx = 96;
+        const ry = 54;
+        return (
+          <g transform="translate(200, 152)">
+            {b.style === 'cuff' ? (
