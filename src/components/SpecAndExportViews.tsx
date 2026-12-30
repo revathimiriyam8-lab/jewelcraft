@@ -181,3 +181,94 @@ export const SpecificationSheetView: React.FC<SpecViewProps> = ({
                   <th className="py-2.5 px-4">Simulated stone</th>
                   <th className="py-2.5 px-4">Cut</th>
                   <th className="py-2.5 px-4">Size</th>
+                  <th className="py-2.5 px-4">Count</th>
+                  <th className="py-2.5 px-4">Est. carat</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] caption-2 tabular-nums">
+                {spec.stoneBreakdown.map((row, idx) => (
+                  <tr key={idx}>
+                    <td className="py-2.5 px-4 text-[var(--text-primary)]">{row.name}</td>
+                    <td className="py-2.5 px-4 capitalize text-[var(--text-secondary)]">{row.cut}</td>
+                    <td className="py-2.5 px-4 text-[var(--text-secondary)]">{row.sizeMm}</td>
+                    <td className="py-2.5 px-4 text-[var(--text-secondary)]">{row.count}</td>
+                    <td className="py-2.5 px-4 text-[var(--text-primary)]">{row.estimatedCarats} ct</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Component Table */}
+        <div>
+          <h3 className="title-2 text-[var(--text-primary)] mb-3">Component layers</h3>
+          {spec.componentSummary.length === 0 ? (
+            <p className="caption-2 text-[var(--text-secondary)]">
+              Built from parametric silhouette settings without extra overlay components.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[var(--surface-secondary)] caption-4 text-[var(--text-secondary)]">
+                    <th className="py-2.5 px-4">Component</th>
+                    <th className="py-2.5 px-4">Type</th>
+                    <th className="py-2.5 px-4">Bounds</th>
+                    <th className="py-2.5 px-4">Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] caption-2 tabular-nums">
+                  {spec.componentSummary.map((row, idx) => (
+                    <tr key={idx}>
+                      <td className="py-2.5 px-4 text-[var(--text-primary)]">{row.label}</td>
+                      <td className="py-2.5 px-4 capitalize text-[var(--text-secondary)]">{row.kind}</td>
+                      <td className="py-2.5 px-4 text-[var(--text-secondary)]">{row.dimensions}</td>
+                      <td className="py-2.5 px-4 text-[var(--text-secondary)]">{row.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Disclaimer */}
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)] p-4">
+          <p className="caption-4 text-[var(--text-primary)] mb-1">Conceptual design limitation</p>
+          <p className="caption-5 text-[var(--text-secondary)]">{spec.disclaimer}</p>
+        </div>
+      </article>
+
+      {savedSpecs.length > 0 && (
+        <div className="no-print space-y-3">
+          <h2 className="title-2 text-[var(--text-primary)]">Saved specification snapshots</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {savedSpecs.map((s) => (
+              <div key={s.id} className="rounded-xl border border-[var(--border-primary)] bg-[var(--surface-primary)] p-4">
+                <p className="title-4 text-[var(--text-primary)]">{s.designName}</p>
+                <p className="caption-5 text-[var(--text-tertiary)] mt-1 tabular-nums">
+                  {s.metalName} · {s.estimatedMetalGrams} g · {s.totalStoneCount} stones
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface ExportStudioProps {
+  design: DesignRecord | null;
+  catalog: CatalogBundle;
+  settings: StudioSettings;
+}
+
+export const ExportStudioView: React.FC<ExportStudioProps> = ({ design, catalog, settings }) => {
+  const [backdrop, setBackdrop] = useState<'ivory' | 'espresso' | 'transparent'>(settings.defaultBackdrop);
+  const [scale, setScale] = useState<1 | 2 | 4>(2);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const viewer3dRef = useRef<Jewelry3DViewerHandle | null>(null);
+
