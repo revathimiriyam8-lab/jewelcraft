@@ -1349,3 +1349,153 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           {rightTab === 'layers' && (
             <div className="space-y-2 max-h-[480px] overflow-y-auto">
               {design.components.length === 0 ? (
+                <div className="p-6 text-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)]">
+                  <p className="caption-2 text-[var(--text-secondary)]">
+                    No overlay components added yet. Choose a stone, setting, or motif from the left panel.
+                  </p>
+                </div>
+              ) : (
+                [...design.components]
+                  .sort((a, b) => b.zIndex - a.zIndex)
+                  .map((comp) => (
+                    <div
+                      key={comp.id}
+                      onClick={() => setSelectedIds([comp.id])}
+                      className={`p-2.5 rounded-lg border cursor-pointer transition-colors duration-200 ${
+                        selectedIds.includes(comp.id)
+                          ? 'bg-[var(--surface-primary-selected)] border-[var(--border-accent)]'
+                          : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="caption-3 text-[var(--text-primary)] truncate">{comp.label}</p>
+                          <p className="caption-5 text-[var(--text-tertiary)] capitalize tabular-nums">
+                            {comp.kind} · z{comp.zIndex}
+                            {comp.groupId ? ' · grouped' : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              shiftLayer(comp.id, 1);
+                            }}
+                            title="Bring forward"
+                            className="px-1.5 py-0.5 caption-5 rounded hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              shiftLayer(comp.id, -1);
+                            }}
+                            title="Send back"
+                            className="px-1.5 py-0.5 caption-5 rounded hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                          >
+                            −
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              commitChange((curr) => ({
+                                ...curr,
+                                components: curr.components.map((c) => (c.id === comp.id ? { ...c, visible: !c.visible } : c)),
+                              }));
+                            }}
+                            aria-label="Toggle visibility"
+                            className="p-1 rounded hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                          >
+                            {comp.visible ? <Eye size={14} /> : <EyeSlash size={14} />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              commitChange((curr) => ({
+                                ...curr,
+                                components: curr.components.map((c) => (c.id === comp.id ? { ...c, locked: !c.locked } : c)),
+                              }));
+                            }}
+                            aria-label="Toggle lock"
+                            className="p-1 rounded hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                          >
+                            {comp.locked ? <Lock size={14} /> : <LockOpen size={14} />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+};
+
+interface RangeFieldProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  suffix: string;
+  onChange: (value: number) => void;
+}
+
+const RangeField: React.FC<RangeFieldProps> = ({ label, value, min, max, step, suffix, onChange }) => (
+  <div>
+    <div className="flex items-center justify-between mb-1">
+      <span className="caption-4 text-[var(--text-primary)]">{label}</span>
+      <span className="caption-5 text-[var(--text-secondary)] tabular-nums">
+        {value}
+        {suffix}
+      </span>
+    </div>
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="w-full accent-[var(--action-primary)] cursor-pointer"
+    />
+  </div>
+);
+
+interface SelectFieldProps {
+  label: string;
+  value: string;
+  options: Array<string | { value: string; label: string }>;
+  onChange: (value: string) => void;
+}
+
+const SelectField: React.FC<SelectFieldProps> = ({ label, value, options, onChange }) => (
+  <div>
+    <label className="block caption-4 text-[var(--text-primary)] mb-1">{label}</label>
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full py-1.5 px-2.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-primary)] caption-2 text-[var(--text-primary)] capitalize cursor-pointer"
+    >
+      {options.map((opt) =>
+        typeof opt === 'string' ? (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ) : (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        )
+      )}
+    </select>
+  </div>
+);
